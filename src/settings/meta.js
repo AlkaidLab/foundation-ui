@@ -130,6 +130,7 @@ export const SETTING_META = Object.freeze({
   cert: D(3, null, { risk: 'high' }),
   codec_strategy: { tier: 1, control: 'cards', def: 'auto' },
   codec_enable_hdr: S(1, false),
+  pyrowave_progressive: S(2, true),
   hdr_enhanced: { tier: 2, control: 'page', def: null },
   adapter_name: P(2, null),
   capture: P(3, ''),

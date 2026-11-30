@@ -50,7 +50,7 @@ export const DISPLAY_TREE = Object.freeze([
     place: 'encoders', page: 'display-encoders', icon: 'memory', labelKey: 'shell.display_encoders', windows: false,
     sections: Object.freeze([
       Object.freeze({ id: 'bitrate', keys: ['max_bitrate'], main: ['max_bitrate'] }),
-      Object.freeze({ id: 'format', keys: ['codec_strategy', 'hevc_mode', 'av1_mode'], main: ['codec_strategy'] }),
+      Object.freeze({ id: 'format', keys: ['codec_strategy', 'hevc_mode', 'av1_mode', 'pyrowave_progressive'], main: ['codec_strategy', 'pyrowave_progressive'] }),
       Object.freeze({ id: 'encoder', keys: ['encoder'], main: ['encoder'] }),
       Object.freeze({ id: 'effective', keys: [], readOnly: true }),
       Object.freeze({ id: 'advanced', keys: ['min_threads'], prefixes: ['nvenc_', 'qsv_', 'amd_', 'vt_', 'sw_', 'vaapi_'], except: ['nvenc_vdd_force_vsync'], expander: true }),
