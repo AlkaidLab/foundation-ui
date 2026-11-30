@@ -37,6 +37,7 @@ export const SETTING_META = Object.freeze({
   notify_pre_releases: S(2, false),
   system_tray: S(2, true),
   stop_on_last_video_session: S(2, false),
+  stop_and_terminate_on_last_video_session: S(2, false),
   launch_splash: S(2, true),
   pin_prompt: G(2, 'fullscreen'), // where a pairing request asks for its PIN: the control panel's full-screen entry or its pairing page
   global_prep_cmd: { tier: 3, control: 'list', def: [], risk: 'high' },
