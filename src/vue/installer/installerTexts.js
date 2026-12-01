@@ -133,6 +133,11 @@ const TEXT = {
     'fail.generic.code': (c) => `错误码 ${c}：安装引擎退出`,
     'fail.generic.f1': '重试', 'fail.generic.f1.text': '重新运行安装，已安装的部分会更新。',
     'fail.generic.f2': '提交诊断信息', 'fail.generic.f2.text': '点“复制诊断信息”，粘贴到 Issue。',
+    'fail.old_nsis.title': '检测到旧版安装',
+    'fail.old_nsis.lead': '程序文件已安装。电脑上有旧版（NSIS 安装器）的 Sunshine，静默安装无法确认它的卸载。',
+    'fail.old_nsis.code': (c) => `错误码 ${c}：初始化被拒绝`,
+    'fail.old_nsis.f1': '先卸载旧版', 'fail.old_nsis.f1.text': '在「设置 → 应用」或控制面板卸载旧版 Sunshine，再重新运行本安装器。',
+    'fail.old_nsis.f2': '需要手动确认', 'fail.old_nsis.f2.text': '旧版卸载器可能删除个人数据，静默安装不会自动执行它。',
     'fail.repair': '修复安装', 'fail.retry': '重试', 'fail.copy': '复制诊断信息', 'fail.copied': '已复制', 'fail.log': '打开日志',
   },
   en: {
@@ -253,6 +258,11 @@ const TEXT = {
     'fail.generic.code': (c) => `Error ${c}: the installer engine stopped`,
     'fail.generic.f1': 'Try again', 'fail.generic.f1.text': 'Runs the install again. Installed parts are updated.',
     'fail.generic.f2': 'Report the problem', 'fail.generic.f2.text': 'Press Copy details and paste them into an Issue.',
+    'fail.old_nsis.title': 'Old install detected',
+    'fail.old_nsis.lead': 'Program files are in place. An NSIS-era Sunshine is still installed and a silent run cannot confirm its removal.',
+    'fail.old_nsis.code': (c) => `Error code ${c}: initialization was refused`,
+    'fail.old_nsis.f1': 'Remove the old version first', 'fail.old_nsis.f1.text': 'Uninstall the old Sunshine under Settings → Apps (or Control Panel), then run this installer again.',
+    'fail.old_nsis.f2': 'Confirmation is required', 'fail.old_nsis.f2.text': 'The old NSIS uninstaller may remove personal data, so a silent run never runs it.',
     'fail.repair': 'Repair', 'fail.retry': 'Try again', 'fail.copy': 'Copy details', 'fail.copied': 'Copied', 'fail.log': 'Open log',
   },
 }
