@@ -59,7 +59,7 @@ function onKey(event, index) {
 .m-dcards__card.is-on .m-dcards__screen { border-color: var(--md-sys-color-primary); background: color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent); color: var(--md-sys-color-primary-text); }
 .m-dcards__card.is-auto .m-dcards__screen { border-style: dashed; }
 .m-dcards__stand { width: 36px; height: 4px; border-radius: 2px; background: var(--md-sys-color-outline); margin-top: -2px; }
-.m-dcards__title { max-width: 100%; margin-top: 6px; font: var(--m-title-small, 600 14px/20px sans-serif); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-dcards__title { max-width: 100%; margin-top: 6px; font: var(--m-title-small, 600 14px/20px sans-serif); text-align: center; overflow-wrap: anywhere; }
 .m-dcards__text { max-width: 100%; font: var(--m-body-small, 400 12px/16px sans-serif); color: var(--md-sys-color-on-surface-variant); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .m-dcards__star { position: absolute; top: 12px; left: 14px; font-size: 18px; color: var(--md-sys-color-tertiary, var(--md-sys-color-primary-text)); }
 .m-dcards__mark { position: absolute; top: 12px; right: 14px; font-size: 22px; color: var(--md-sys-color-primary-text); }
