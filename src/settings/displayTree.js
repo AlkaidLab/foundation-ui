@@ -18,7 +18,7 @@ export const DISPLAY_TREE = Object.freeze([
     sections: Object.freeze([
       Object.freeze({ id: 'target', keys: ['output_name', 'capture_target', 'window_title'], main: ['output_name', 'capture_target'] }),
       Object.freeze({ id: 'mode', keys: ['variable_refresh_rate'], live: ['display_resolution', 'display_refresh', 'display_scale'], main: ['display_resolution', 'display_refresh', 'display_scale'] }),
-      Object.freeze({ id: 'prep', keys: ['display_device_prep'], main: ['display_device_prep'] }),
+      Object.freeze({ id: 'prep', keys: ['display_device_prep', 'vdd_privacy_screen', 'vdd_privacy_image'], main: ['display_device_prep'] }),
       Object.freeze({ id: 'headless', keys: ['vdd_headless_create'], main: ['vdd_headless_create'] }),
       Object.freeze({ id: 'advanced', keys: [], expander: true }),
     ]),

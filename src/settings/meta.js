@@ -87,6 +87,8 @@ export const SETTING_META = Object.freeze({
   downscaling_quality: G(3, 'balanced'),
   microphone_redirect_backend: G(2, 'auto'),
   display_device_prep: { tier: 2, control: 'custom', def: 'no_operation', risk: 'high' },
+  vdd_privacy_screen: S(2, false),
+  vdd_privacy_image: P(2, 'privacy-screen/sunrise.jpg'),
   resolution_change: G(2, 'automatic'),
   manual_resolution: F(2, null),
   refresh_rate_change: G(2, 'automatic'),
