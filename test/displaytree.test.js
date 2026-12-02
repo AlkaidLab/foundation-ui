@@ -45,6 +45,8 @@ test('DT3 mapping: moved keys land where the brief puts them', () => {
   assert.equal(at('output_name'), 'output/target')
   assert.equal(at('capture_target'), 'output/target')
   assert.equal(at('display_device_prep'), 'output/prep')
+  assert.equal(at('vdd_privacy_screen'), 'output/prep')
+  assert.equal(at('vdd_privacy_image'), 'output/prep')
   assert.equal(at('vdd_headless_create'), 'output/headless')
   assert.equal(at('resolutions'), 'modes/resolutions')
   assert.equal(at('fps'), 'modes/rates')
