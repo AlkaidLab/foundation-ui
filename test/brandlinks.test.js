@@ -17,7 +17,7 @@ test('brand links: the site follows the language (.cn for Chinese), the Bilibili
   assert.equal(brandUrl('site', 'zh-CN'), 'https://www.alkaidlab.cn/')
   assert.equal(brandUrl('site', 'en'), 'https://www.alkaidlab.com/')
   assert.equal(brandUrl('site', 'ja'), 'https://www.alkaidlab.com/')
-  for (const l of ['zh', 'en', 'ja', 'de']) assert.equal(brandUrl('bilibili', l), 'https://space.bilibili.com/3690974838524514')
+  for (const l of ['zh', 'en', 'ja', 'de']) assert.equal(brandUrl('bilibili', l), 'https://space.bilibili.com/3747591091129910')
   assert.ok(ICONS[BILIBILI.icon], 'the channel icon is drawn')
   assert.equal(PROJECT_LINKS.filter((l) => l.id === 'site').length, 1, 'the site row is still the one the community file overrides')
 })
