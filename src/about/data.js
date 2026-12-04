@@ -20,7 +20,7 @@ export const PROJECT_LINKS = Object.freeze([
  * The two doors to the project outside GitHub: the website (the 'site' row above, .cn for Chinese) and the Bilibili channel (linked from the alkaidlab.cn home page, checked 2026-11-09).
  * No Bilibili brand rules could be read from an official source, so no logo is drawn: the neutral video icon `play_circle` stands for the channel.
  */
-export const BILIBILI = Object.freeze({ id: 'bilibili', icon: 'play_circle', url: 'https://space.bilibili.com/3690974838524514', host: 'space.bilibili.com' })
+export const BILIBILI = Object.freeze({ id: 'bilibili', icon: 'play_circle', url: 'https://space.bilibili.com/3747591091129910', host: 'space.bilibili.com' })
 export const SITE_LINK = PROJECT_LINKS.find((l) => l.id === 'site')
 
 /** The README thanks these projects by name. */
