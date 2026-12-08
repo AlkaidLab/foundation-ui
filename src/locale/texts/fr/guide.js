@@ -192,6 +192,8 @@ export default {
     "missing": "Saisissez le nom et le mot de passe deux fois.",
     "mismatch": "Les mots de passe ne correspondent pas.",
     "match": "Les mots de passe correspondent.",
+    "rule": "Au moins 12 caractères.",
+    "length": "Le mot de passe doit comporter entre 12 et 128 caractères.",
     "note": "Le mot de passe ne sera plus affiché. Les deux restent seulement sur cet ordinateur.",
     "done": "Compte créé.",
     "exists": "Un compte existe déjà."

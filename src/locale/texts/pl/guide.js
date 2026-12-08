@@ -192,6 +192,8 @@ export default {
     "missing": "Wpisz nazwę użytkownika i dwukrotnie hasło.",
     "mismatch": "Hasła nie są zgodne.",
     "match": "Hasła są zgodne.",
+    "rule": "Co najmniej 12 znaków.",
+    "length": "Hasło musi mieć od 12 do 128 znaków.",
     "note": "Hasło nie zostanie pokazane ponownie. Oba dane są przechowywane tylko na tym komputerze.",
     "done": "Konto zostało utworzone.",
     "exists": "Konto już istnieje."
