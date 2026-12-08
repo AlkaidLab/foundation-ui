@@ -299,7 +299,7 @@ test('sliders: a list slider snaps to the modes of the display (and keeps the mo
   assert.equal(sliderView('resolution', { ...MOCK_BUSY, sliders: { resolution: { options: [], value: '' } } }), null, 'no mode, no slider')
 })
 
-test('sliders: the scale offers the steps the host sends; the current bitrate uses the shared 1..800 Mbps scale and preset marks', () => {
+test('sliders: the scale offers the steps the host sends; the current bitrate uses the shared 0.5..800 Mbps segmented scale and preset marks', () => {
   const d = sliderView('dpi', MOCK_BUSY)
   assert.deepEqual([d.min, d.max, d.step, d.pos, d.text, d.valueAt(4), d.textAt(7)], [0, 7, 1, 2, '150%', 200, '300%'], 'a slider over the positions of the host\'s list (there is no 275)')
   // a phone-sized stream display: Windows stops at 200 %, so does the slider
@@ -310,10 +310,12 @@ test('sliders: the scale offers the steps the host sends; the current bitrate us
   const odd = sliderView('dpi', { ...MOCK_BUSY, sliders: { dpi: { value: 137, options: [100, 125, 150] } } })
   assert.deepEqual([odd.text, odd.textAt(odd.pos)], ['137%', '137%'], 'a scale off the list is still the one in use: shown as it is and on the slider')
   const b = sliderView('bitrate', MOCK_BUSY)
-  assert.deepEqual([b.min, b.max, b.step, b.pos, b.text], [bitrateSliderProgress(1000), 33, 1, 23, '80 Mbps'])
-  assert.equal(b.valueAt(65), bitrateFromProgress(65)); assert.equal(b.valueAt(0), 1000)
+  assert.deepEqual([b.min, b.max, b.step, b.pos, b.text], [bitrateSliderProgress(500), 68, 1, 46, '80 Mbps'])
+  assert.equal(b.valueAt(65), bitrateFromProgress(65)); assert.equal(b.valueAt(0), 500)
+  const low = sliderView('bitrate', { ...MOCK_BUSY, sliders: { bitrate: { kbps: 500 } } })
+  assert.deepEqual([low.enabled, low.pos, low.text, low.valueAt(low.min)], [true, 1, '0.5 Mbps', 500])
   const idle = sliderView('bitrate', MOCK_IDLE)
-  assert.deepEqual([idle.pos, idle.text, idle.offText, idle.enabled], [bitrateSliderProgress(1000), '未串流', '未串流', false]); assert.equal(idle.textAt(idle.min), '1 Mbps')
+  assert.deepEqual([idle.pos, idle.text, idle.offText, idle.enabled], [bitrateSliderProgress(500), '未串流', '未串流', false]); assert.equal(idle.textAt(idle.min), '0.5 Mbps')
   assert.equal(sliderView('bitrate', { ...MOCK_IDLE, sliders: { bitrate: { kbps: '65432' } } }).text, '65.4 Mbps')
   assert.equal(sliderView('bitrate', { ...MOCK_IDLE, locale: 'en' }).text, 'No stream')
 })
@@ -373,7 +375,7 @@ test('stepped or continuous: resolution, refresh and the scale snap to their sto
   assert.deepEqual(dpi.ticks.slice(0, 3), [0, 1 / 7, 2 / 7]); assert.equal(dpi.ticks[7], 1)
   assert.equal(res.step, 1); assert.equal(hz.step, 1); assert.equal(dpi.step, 1); assert.equal(br.step, 1)
   assert.deepEqual(tickMarks(1), []); assert.deepEqual(tickMarks(17), [], 'too many stops would run into one line'); assert.equal(tickMarks(16).length, 16)
-  // the stops are the shared slider's: it draws one per step up to 24, so the stepped sliders show theirs and the bitrate (33 positions) has no generated stops
+  // the stops are the shared slider's: it draws one per step up to 24, so the stepped sliders show theirs and the bitrate (67 steps) has no generated stops
   const sl = src('../src/vue/MTraySliders.vue')
   assert.match(sl, /:min="v\.min" :max="v\.max" :step="v\.step"/)
 })

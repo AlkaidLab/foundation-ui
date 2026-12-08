@@ -48,7 +48,7 @@ test('it is in the idle and after lists after the quick actions, and not while s
 test('the bitrate command: the tile says what the host does with the number, and is not there where the host refuses the command', () => {
   const session = { client_name: 'Pixel 9', bitrate: 56000 }
   const on = recentCatalogue({ session, canRuntime: true, config: { max_bitrate: 50000 } }, T)['live-bitrate']
-  assert.deepEqual([on.client, on.now, on.min, on.max, on.cap], ['Pixel 9', 56, 1, 50, 50])
+  assert.deepEqual([on.client, on.now, on.min, on.max, on.cap], ['Pixel 9', 56, 0.5, 50, 50])
   assert.ok(on.note.includes('50 Mbps') && /上限/.test(on.note), on.note)
   const free = recentCatalogue({ session, canRuntime: true, config: { max_bitrate: 0 } }, T)['live-bitrate']
   assert.deepEqual([free.cap, free.max], [0, 800], 'with no ceiling the control reaches 800 Mbps'); assert.ok(/不设上限/.test(free.note), free.note)
