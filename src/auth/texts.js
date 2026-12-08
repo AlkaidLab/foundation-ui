@@ -365,7 +365,7 @@ const CS = {
   issues: { 'too-short': 'Heslo musí mít alespoň 12 znaků.', 'too-long': 'Heslo může mít nejvýše 128 znaků.', 'same-as-username': 'Heslo nesmí být vaše uživatelské jméno.', mismatch: 'Zadaná hesla nejsou stejná.' },
   errors: { invalid: 'Uživatelské jméno nebo heslo je špatně.', throttled: 'Příliš mnoho pokusů. Zkuste to znovu za {time}.', csrf: 'Stránka je zastaralá. Načtěte ji znovu a zkuste to znovu.', 'signed-out': 'Jste odhlášeni. Přihlaste se znovu.', 'setup-done': 'Účet už existuje. Přihlaste se jím.', 'bad-request': 'Hostitel to nepřijal. Zkontrolujte pole.', network: 'Hostitel neodpovídá. Zkontrolujte, že je zapnutý, a zkuste to znovu.', server: 'Hostitel to nedokázal provést. Zkuste to za chvíli znovu.' },
   footerLocal: '',
-  units: { seconds: (n) => `${n} s`, minutes: (n) => `${n} min`, hours: (n) => `${n} h`, days: (n) => `${n} dní` },
+  units: { seconds: (n) => `${n} s`, minutes: (n) => `${n} min`, hours: (n) => `${n} h`, days: (n) => `${n} ${n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'dny' : 'dní'}` },
   title: 'Zabezpečení a přihlášení', lead: '',
   now: 'Toto přihlášení', signedAs: 'Přihlášeni jako {name}', local: 'Tento počítač', localText: '',
   signedOutTitle: 'Jste odhlášeni', signedOutText: 'Přihlaste se znovu, abyste mohli změnit heslo nebo vidět zařízení, kde jste přihlášeni.',
@@ -378,7 +378,7 @@ const CS = {
   save: 'Uložit', changed: 'Uloženo. Ostatní zařízení jsou odhlášena.', wrongCurrent: 'Aktuální heslo je špatně.',
   unavailable: 'Tento hostitel zatím neumí spravovat přihlašování.', unavailableText: 'Potřebuje novější verzi hostitele.',
   failed: 'Stav přihlášení se nepodařilo načíst.', retry: 'Zkusit znovu',
-  never: 'nikdy', ago: { now: 'právě teď', minutes: (n) => `před ${n} min`, hours: (n) => `před ${n} h`, days: (n) => `před ${n} dny` },
+  never: 'nikdy', ago: { now: 'právě teď', minutes: (n) => `před ${n} min`, hours: (n) => `před ${n} h`, days: (n) => `před ${n} ${n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'dny' : 'dní'}` },
 }
 
 const PL = {

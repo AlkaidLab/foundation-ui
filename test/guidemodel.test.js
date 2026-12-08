@@ -155,6 +155,7 @@ test('the account needs a name, a password of 12 to 128 characters and the same 
   assert.equal(validateAccount({ username: 'x', password: 'a-long-password', confirm: 'other-password' }), 'accountMismatch')
   assert.equal(validateAccount({ username: 'x', password: 'short', confirm: 'short' }), 'accountLength')
   assert.equal(validateAccount({ username: 'x', password: 'a'.repeat(129), confirm: 'a'.repeat(129) }), 'accountLength')
+  assert.equal(validateAccount({ username: 'x', password: '😀'.repeat(40), confirm: '😀'.repeat(40) }), 'accountLength', 'the host counts UTF-8 bytes, not code units')
   assert.equal(validateAccount(), 'accountMissing')
 })
 

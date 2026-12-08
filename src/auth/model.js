@@ -41,6 +41,9 @@ export const USERNAME_MAX = 128
 export const PASSWORD_MIN = 12
 export const PASSWORD_MAX = 128
 
+/** The password length the host checks: the UTF-8 byte count of the JSON body (`std::string::size()`), not the JavaScript `.length` of UTF-16 code units. */
+export const passwordSize = (text) => new TextEncoder().encode(str(text)).length
+
 /**
  * The return path of a sign-in, accepted only when it stays on this origin: it starts with one `/`, not `//`, has no backslash, no control character and no scheme.
  * Anything else becomes `fallback`. The host applies the same rule when it builds the redirect.
@@ -122,12 +125,13 @@ export function authError(status, body, retryAfterHeader) {
   return { ...base, kind: 'server' }
 }
 
-/** What is wrong with a new password, as codes (empty when it is fine): too-short, too-long, same-as-username, mismatch. The host applies the same limits. */
+/** What is wrong with a new password, as codes (empty when it is fine): too-short, too-long, same-as-username, mismatch. The host applies the same limits on the UTF-8 byte count. */
 export function passwordIssues(password, { username = '', confirm = null } = {}) {
   const p = str(password)
   const issues = []
-  if (p.length < PASSWORD_MIN) issues.push('too-short')
-  if (p.length > PASSWORD_MAX) issues.push('too-long')
+  const size = passwordSize(p)
+  if (size < PASSWORD_MIN) issues.push('too-short')
+  if (size > PASSWORD_MAX) issues.push('too-long')
   if (username && p.toLowerCase() === str(username).toLowerCase()) issues.push('same-as-username')
   if (confirm !== null && p !== str(confirm)) issues.push('mismatch')
   return issues

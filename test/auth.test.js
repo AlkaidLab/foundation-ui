@@ -43,6 +43,8 @@ test('every failure is one kind, and the host never says which of user or passwo
 })
 test('password limits are the host\'s: 12 to 128 characters, not the user name, and both entries equal', () => {
   assert.deepEqual(passwordIssues('a'.repeat(12)), []); assert.deepEqual(passwordIssues('a'.repeat(11)), ['too-short']); assert.deepEqual(passwordIssues('a'.repeat(129)), ['too-long'])
+  assert.deepEqual(passwordIssues('😀'.repeat(40)), ['too-long'], 'the host counts UTF-8 bytes, so 40 emoji are already over the limit')
+  assert.deepEqual(passwordIssues('😀'.repeat(2)), ['too-short'])
   assert.deepEqual(passwordIssues('Alice-Alice-123', { username: 'alice-alice-123' }), ['same-as-username'])
   assert.deepEqual(passwordIssues('a'.repeat(12), { confirm: 'b' }), ['mismatch']); assert.deepEqual(passwordIssues('a'.repeat(12), { confirm: 'a'.repeat(12) }), [])
 })
