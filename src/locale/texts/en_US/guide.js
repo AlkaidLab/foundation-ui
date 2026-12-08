@@ -192,6 +192,8 @@ export default {
     "missing": "Fill in the user name and the password twice.",
     "mismatch": "The passwords do not match.",
     "match": "The passwords match.",
+    "rule": "At least 12 characters.",
+    "length": "The password needs 12 to 128 characters.",
     "note": "The password is not shown again. Both are stored on this computer only.",
     "done": "Account created.",
     "exists": "An account already exists."

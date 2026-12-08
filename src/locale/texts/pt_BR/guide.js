@@ -192,6 +192,8 @@ export default {
     "missing": "Preencha o nome e a senha duas vezes.",
     "mismatch": "As senhas não coincidem.",
     "match": "As senhas coincidem.",
+    "rule": "Pelo menos 12 caracteres.",
+    "length": "A senha precisa ter entre 12 e 128 caracteres.",
     "note": "A senha não será mostrada de novo. As duas ficam só neste computador.",
     "done": "Conta criada.",
     "exists": "Já existe uma conta."

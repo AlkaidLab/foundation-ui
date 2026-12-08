@@ -192,6 +192,8 @@ export default {
     "missing": "Escriba el nombre y la contraseña dos veces.",
     "mismatch": "Las contraseñas no coinciden.",
     "match": "Las contraseñas coinciden.",
+    "rule": "Al menos 12 caracteres.",
+    "length": "La contraseña necesita entre 12 y 128 caracteres.",
     "note": "La contraseña no se vuelve a mostrar. Ambas quedan solo en este equipo.",
     "done": "Cuenta creada.",
     "exists": "Ya hay una cuenta."

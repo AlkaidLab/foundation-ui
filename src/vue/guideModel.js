@@ -139,11 +139,16 @@ export function shouldAutoOpen({ setupCompleted, pairedCount, finished = false, 
 
 /* ---- account ---- */
 
-/** Same rules as the host's welcome form: a user name, a password and the same password twice. Returns '' or a key of the texts. */
+/** The password rule of the host (auth.cpp: 12..128; the sign-in form says the same). */
+export const PASSWORD_MIN = 12
+export const PASSWORD_MAX = 128
+
+/** Same rules as the host's welcome form: a user name, a password of 12 to 128 characters and the same password twice. Returns '' or a key of the texts. */
 export function validateAccount({ username = '', password = '', confirm = '' } = {}) {
   if (!String(username).trim()) return 'accountMissing'
   if (!password || !confirm) return 'accountMissing'
   if (password !== confirm) return 'accountMismatch'
+  if (password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) return 'accountLength'
   return ''
 }
 

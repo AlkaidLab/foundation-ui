@@ -192,6 +192,8 @@ export default {
     "missing": "Geben Sie den Benutzernamen und das Passwort zweimal ein.",
     "mismatch": "Die Passwörter stimmen nicht überein.",
     "match": "Die Passwörter stimmen überein.",
+    "rule": "Mindestens 12 Zeichen.",
+    "length": "Das Passwort braucht 12 bis 128 Zeichen.",
     "note": "Das Passwort wird nicht erneut angezeigt. Beides bleibt nur auf diesem Computer.",
     "done": "Konto erstellt.",
     "exists": "Es gibt bereits ein Konto."

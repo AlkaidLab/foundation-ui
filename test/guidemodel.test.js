@@ -148,11 +148,13 @@ test('setup completed follows the host flag', () => {
   assert.equal(isSetupCompleted(null), false)
 })
 
-test('the account needs a name and the same password twice', () => {
-  assert.equal(validateAccount({ username: 'sunshine', password: 'a', confirm: 'a' }), '')
-  assert.equal(validateAccount({ username: '', password: 'a', confirm: 'a' }), 'accountMissing')
+test('the account needs a name, a password of 12 to 128 characters and the same password twice', () => {
+  assert.equal(validateAccount({ username: 'sunshine', password: 'a-long-password', confirm: 'a-long-password' }), '')
+  assert.equal(validateAccount({ username: '', password: 'a-long-password', confirm: 'a-long-password' }), 'accountMissing')
   assert.equal(validateAccount({ username: 'x', password: '', confirm: '' }), 'accountMissing')
-  assert.equal(validateAccount({ username: 'x', password: 'a', confirm: 'b' }), 'accountMismatch')
+  assert.equal(validateAccount({ username: 'x', password: 'a-long-password', confirm: 'other-password' }), 'accountMismatch')
+  assert.equal(validateAccount({ username: 'x', password: 'short', confirm: 'short' }), 'accountLength')
+  assert.equal(validateAccount({ username: 'x', password: 'a'.repeat(129), confirm: 'a'.repeat(129) }), 'accountLength')
   assert.equal(validateAccount(), 'accountMissing')
 })
 
