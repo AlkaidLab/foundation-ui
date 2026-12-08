@@ -209,3 +209,21 @@ test('opening 安全与登录 again draws the kept account at once and the host 
   assert.equal(after.state.value, 'loading', 'a sign-out drops the kept account')
   forgetAuthSession()
 })
+
+test('every language carries the whole sign-in table: every English string, the same placeholders, and the units and ago helpers', () => {
+  const dig = (value, path) => path.split('.').reduce((node, key) => node?.[key], value)
+  const placeholders = (text) => [...new Set(String(text).match(/\{\w+\}/g) || [])].sort()
+  const english = Object.entries(authTexts('en')).flatMap(([key, value]) => (value && typeof value === 'object' ? Object.keys(value).map((sub) => ({ path: key + '.' + sub, value: value[sub] })) : [{ path: key, value }])).filter(({ value }) => typeof value === 'string' && value !== '')
+  for (const l of ['zh', 'zh_TW', 'de', 'fr', 'es', 'it', 'ja', 'ko', 'ru', 'uk', 'pt', 'pt_BR', 'bg', 'cs', 'pl', 'sv', 'tr']) {
+    const T = authTexts(l)
+    for (const { path, value } of english) {
+      const got = dig(T, path)
+      assert.equal(typeof got, 'string', 'missing ' + l + ' ' + path)
+      assert.notEqual(got, '', 'empty ' + l + ' ' + path)
+      assert.deepEqual(placeholders(got), placeholders(value), 'placeholders ' + l + ' ' + path)
+    }
+    for (const key of ['seconds', 'minutes', 'hours', 'days']) assert.equal(typeof T.units[key], 'function', 'units ' + l + ' ' + key)
+    assert.equal(typeof T.ago.now, 'string', 'ago.now ' + l); assert.notEqual(T.ago.now, '', 'ago.now empty ' + l)
+    for (const key of ['minutes', 'hours', 'days']) assert.equal(typeof T.ago[key], 'function', 'ago ' + l + ' ' + key)
+  }
+})
