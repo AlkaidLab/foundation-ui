@@ -1,3 +1,5 @@
+import { LOCALE_CODES } from '../src/locale/texts/resolve.js'
+import { traySettingsTexts } from '../src/tray/traySettingsTexts.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -135,12 +137,24 @@ test('the three languages have the same keys, and an unknown locale is English',
 
 test('words follow the state: the host\'s labels win, the short labels and statuses follow the language', () => {
   const en = { ...MOCK_BUSY, locale: 'en', labels: { open_main_panel: 'Open Main Panel' } }
-  assert.equal(labelOf('open_main_panel', en), 'Open Main Panel'); assert.equal(labelOf('about', en), ITEMS.about.label, 'no host label: the design\'s')
+  assert.equal(labelOf('open_main_panel', en), 'Open Main Panel'); assert.equal(labelOf('about', en), 'About Sunshine', 'local English fallback')
   assert.equal(shortOf('open_main_panel', en), 'Panel'); assert.equal(shortOf('open_main_panel', MOCK_BUSY), '主面板')
   assert.equal(pageTitle('tools', en), 'Tools'); assert.equal(pageTitle('tools', { ...en, locale: 'ja' }), 'ツール')
   assert.equal(statusText(en), 'Sunshine · Streaming'); assert.equal(streamsText(en), '2 streams · 72.8 Mbps')
   assert.equal(streamsText({ ...en, sessions: [] }), 'No streams'); assert.equal(vddText({ ...en, vdd: { active: false } }), 'Not created')
   assert.equal(statusText({ ...MOCK_BUSY, connection: 'disconnected' }), 'Sunshine · 未连接')
+})
+
+test('the tray icon settings show English names for all offered tiles without native labels', () => {
+  for (const locale of ['en', 'en_US', 'en_GB']) {
+    const state = { locale, connection: 'connected', rtss: true, toggles: {}, vdd: { active: false } }
+    for (const id of TILE_IDS) {
+      const name = tileView(id, state).name
+      assert.ok(name && name !== id && !/\p{Script=Han}/u.test(name), id)
+    }
+    assert.equal(tileView('auto_start', state).name, 'Start Sunshine with Windows')
+    assert.equal(tileView('check_update', state).name, 'Check for Updates')
+  }
 })
 
 test('radii follow one rule: the card has one radius, things in its padding r1 = r0 - padding, things in theirs r2 = r1 - padding; no literal large radius on a tray part', () => {
@@ -190,10 +204,17 @@ test('the preferences: defaults, normalisation, the action of each gesture, the 
   assert.equal(singleClickWaits({}), false); assert.equal(singleClickWaits({ double: 'panel' }), true); assert.equal(singleClickWaits({ click: 'none', double: 'panel' }), false)
 })
 
-test('the settings component shows every choice with a preview, in three languages, and edits only through v-model', () => {
+test('the settings component shows every choice with a preview, in every supported locale, and edits only through v-model', () => {
   const set = src('../src/vue/MTraySettings.vue')
   assert.match(set, /emit\('update:modelValue'/); assert.match(set, /MTrayThumb/)
-  for (const l of ['zh', 'en', 'ja']) assert.match(set, new RegExp(`\\n  ${l}: \\{`))
+  assert.equal(traySettingsTexts('zh-CN').right, traySettingsTexts('zh').right)
+  assert.equal(traySettingsTexts('zh-Hant-TW').right, traySettingsTexts('zh_TW').right)
+  for (const locale of LOCALE_CODES) {
+    const t = traySettingsTexts(locale)
+    if (!locale.startsWith('en')) assert.notEqual(t.right, traySettingsTexts('en').right, locale)
+    for (const key of ['click', 'double', 'wait', 'densityHint', 'tilesHint', 'slidersHint', 'nativeHint']) assert.ok(t[key], locale)
+    for (const choice of TRAY_DENSITIES) assert.ok(t.densities[choice] && t.densityDescs[choice], locale)
+  }
   assert.doesNotMatch(set, /invoke\(|window\.__TAURI/)
   const thumb = src('../src/vue/MTrayThumb.vue')
   for (const k of ['panel', 'none', 'v1', 'v2', 'v3']) assert.ok(thumb.includes(`'${k}'`), k)
@@ -419,7 +440,7 @@ test('the bitrate cap takes effect while a stream runs, so the slider says nothi
 test('the settings page has a 滑块 choice (all three menus) and the tiles choice (quick panel), each an editor of one list that keeps the other list as the page has it', () => {
   const set = src('../src/vue/MTraySettings.vue'), ed = src('../src/vue/MTrayLayoutEditor.vue')
   assert.match(set, /only="sliders"/); assert.match(set, /only="tiles"/)
-  for (const l of ['zh', 'en', 'ja']) assert.match(set, new RegExp(`${l}: \\{[\\s\\S]*?sliders: '[^']+', slidersHint`))
+  for (const locale of LOCALE_CODES) assert.ok(traySettingsTexts(locale).sliders, locale)
   assert.match(ed, /\[props\.only\]: work\[props\.only\]/)
   assert.match(src('../src/tray/trayModel.js'), /DEFAULT_SLIDERS = Object\.freeze\(\['bitrate', 'dpi'\]\)/)
 })
@@ -483,7 +504,7 @@ test('the shared slider: a finger does not move the value on the press (tap jump
 
 test('the settings page has the density choice (自动 / 标准 / 触控) in three languages and the record keeps it', () => {
   const set = src('../src/vue/MTraySettings.vue')
-  assert.match(set, /set\('density', k\)/); for (const l of ['zh', 'en', 'ja']) assert.match(set, new RegExp(`${l}: \\{[\\s\\S]*?density: '[^']+', densityHint`))
+  assert.match(set, /set\('density', k\)/)
   assert.equal(normalizePrefs({ density: 'touch' }).density, 'touch'); assert.equal(normalizePrefs({ density: 'huge' }).density, 'auto'); assert.equal(normalizePrefs({ right: 'v3' }).density, 'auto', 'a record saved before this has none')
 })
 
