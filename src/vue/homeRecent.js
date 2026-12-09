@@ -83,7 +83,8 @@ export function recentCatalogue(x, T) {
   if (s && s.client_name && x.canRuntime) {
     const cap = num(Number(x.config?.max_bitrate)) > 0 ? Number(x.config.max_bitrate) : 0
     const now = num(s.bitrate)
-    d['live-bitrate'] = { type: 'live-bitrate', icon: 'speed', title: T['c_live-bitrate'], client: s.client_name, now: now === null ? null : Math.round(now / 1000), min: 1, max: cap ? Math.round(cap / 1000) : 800, cap: cap ? Math.round(cap / 1000) : 0, note: cap ? T.lbCapped.replace('{cap}', String(Math.round(cap / 1000))) : T.lbUncapped }
+    const capMbps = cap ? Math.round(cap / 100) / 10 : 0
+    d['live-bitrate'] = { type: 'live-bitrate', icon: 'speed', title: T['c_live-bitrate'], client: s.client_name, now: now === null ? null : Math.round(now / 100) / 10, min: 0.5, max: capMbps || 800, cap: capMbps, note: capMbps ? T.lbCapped.replace('{cap}', String(capMbps)) : T.lbUncapped }
   }
   // the host audio of the running client: the field is there on a host that can switch it (a host without it leaves the tile out), the switch is the whole tile and acts on the stream that runs
   if (s && s.client_name && x.canRuntime && typeof s.host_audio === 'boolean') {

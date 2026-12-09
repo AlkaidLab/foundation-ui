@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { BITRATE_PRESETS_MBPS, BITRATE_SLIDER_MAX_PROGRESS, bitrateSegmentMarks, bitrateChipMarks, bitrateFromProgress, bitrateSliderProgress, bitrateSliderSpan, bitrateChips, bitrateFromMbps, bitrateKbps, bitrateMbpsText, bitrateNudge, bitrateSliderMbps, bitrateText } from '../src/settings/bitrate.js'
+import { BITRATE_PRESETS_MBPS, BITRATE_SLIDER_MAX_PROGRESS, BITRATE_SLIDER_MIN_KBPS, bitrateSegmentMarks, bitrateChipMarks, bitrateFromProgress, bitrateSliderProgress, bitrateSliderSpan, bitrateChips, bitrateFromMbps, bitrateKbps, bitrateMbpsText, bitrateNudge, bitrateSliderMbps, bitrateText } from '../src/settings/bitrate.js'
 import { buildCatalogue } from '../src/vue/homeCatalogue.js'
 import { homeTexts } from '../src/vue/homeModel.js'
 import { createHistory } from '../src/vue/homeHistory.js'
@@ -43,10 +43,18 @@ test('the chips: automatic first, the presets by size, a stored value that is no
   assert.equal(bitrateChips(0, 'Auto', [20, 50, 100, 0])[0].label, 'Auto')
 })
 
-test('the step buttons: automatic steps up to one step, the lowest step goes back to automatic, the range is kept', () => {
-  assert.equal(bitrateNudge(0, 5, 200), 5000); assert.equal(bitrateNudge(5000, -5, 200), 0); assert.equal(bitrateNudge(0, -5, 200), 0)
-  assert.equal(bitrateNudge('50000', 5, 200), 55000); assert.equal(bitrateNudge(198000, 5, 200), 200000); assert.equal(bitrateNudge(250000, 5, 200), 200000)
-  assert.equal(bitrateNudge(undefined, 5, 200), 5000, 'an unset key steps from automatic, not from the top of the range')
+test('the step buttons: step along the segmented scale, automatic steps to 0.5 Mbps and back, the range is kept', () => {
+  assert.equal(bitrateNudge(0, 1, 200), 500); assert.equal(bitrateNudge(500, 1, 200), 1000); assert.equal(bitrateNudge(500, -1, 200), 0); assert.equal(bitrateNudge(0, -1, 200), 0)
+  assert.equal(bitrateNudge(1000, -1, 200), 500); assert.equal(bitrateNudge(5000, 1, 200), 6000); assert.equal(bitrateNudge(5000, -1, 200), 4500)
+  assert.equal(bitrateNudge('50000', 1, 200), 55000); assert.equal(bitrateNudge('50000', -1, 200), 48000)
+  assert.equal(bitrateNudge(198000, 1, 200), 200000); assert.equal(bitrateNudge(198000, -1, 200), 190000)
+  assert.equal(bitrateNudge(65432, 1, 200), 70000); assert.equal(bitrateNudge(65432, -1, 200), 65000)
+  assert.equal(bitrateNudge(60000, 1, 63), 63000, 'never exceeds a non-tick ceiling')
+  assert.equal(bitrateNudge(61000, 1, 61), 61000, 'at a non-tick ceiling the step up keeps the value instead of lowering it')
+  assert.equal(bitrateNudge(60000, 1, 61), 60000, 'already at the last tick under the cap: the step up stays')
+  assert.equal(bitrateNudge(500, 1, 0.5), 500, 'the 0.5 Mbps cap keeps the sub-Mbps value instead of rounding it up')
+  assert.equal(bitrateNudge(250000, 1, 200), 200000); assert.equal(bitrateNudge(250000, -1, 200), 200000)
+  assert.equal(bitrateNudge(undefined, 1, 200), 500, 'an unset key steps from automatic, not from the top of the range')
 })
 
 test('the slider names the automatic position in the track (after the icon), in the bubble and for assistive technology', () => {
@@ -69,13 +77,14 @@ test('the home chips and rows say 自动 for 0, show a host that never wrote the
   assert.doesNotMatch(read('vue/homeCatalogue.js') + read('vue/homeCatalogueMore.js'), /T\.unlimited/, 'the ceiling 0 is 自动 (the client decides), not 不限')
 })
 
-test('a limited slider (a live session target, 1..800 Mbps) keeps the segmented scale, and the marks stand under the values of the chips', () => {
-  const { min, max } = bitrateSliderSpan(1000, 800000)
-  assert.deepEqual([min, max], [bitrateSliderProgress(1000), BITRATE_SLIDER_MAX_PROGRESS])
+test('a limited slider (a live session target, 0.5..800 Mbps) keeps the segmented scale, and the marks stand under the values of the chips', () => {
+  const { min, max } = bitrateSliderSpan(BITRATE_SLIDER_MIN_KBPS, 800000)
+  assert.deepEqual([min, max], [bitrateSliderProgress(500), BITRATE_SLIDER_MAX_PROGRESS])
+  assert.deepEqual([min, max], [1, 68])
   // 48 Mbps is past the middle of the track, not at the left end of a linear one
   assert.ok((bitrateSliderProgress(48000) - min) / (max - min) > 0.5)
   const chips = [5, 10, 20, 50, 100, 200]
-  const marks = bitrateChipMarks(chips, 1000, 800000)
+  const marks = bitrateChipMarks(chips, BITRATE_SLIDER_MIN_KBPS, 800000)
   assert.equal(marks.length, chips.length)
   chips.forEach((m, i) => assert.equal(bitrateFromProgress(Math.round(min + marks[i] * (max - min))), m * 1000, `${m} Mbps mark is under the ${m} Mbps chip`))
   assert.ok(marks.every((f, i) => f > 0 && f <= 1 && (i === 0 || f > marks[i - 1])))
@@ -83,32 +92,61 @@ test('a limited slider (a live session target, 1..800 Mbps) keeps the segmented 
   assert.deepEqual(bitrateChipMarks([0, 20, 200], 0, 100000), [bitrateSliderProgress(20000) / bitrateSliderProgress(100000)])
 })
 
-test('the scale is geometric: ten positions a decade on the Renard R10 numbers from 0.5 to 800 Mbps, automatic first, and every position round-trips', () => {
+test('the scale matches Moonlight v+ piecewise segments from 0.5 to 800 Mbps, automatic first, and every position round-trips', () => {
   const ticks = Array.from({ length: BITRATE_SLIDER_MAX_PROGRESS + 1 }, (_, p) => bitrateFromProgress(p))
-  assert.equal(BITRATE_SLIDER_MAX_PROGRESS, 33)
+  assert.equal(BITRATE_SLIDER_MAX_PROGRESS, 68)
   assert.equal(ticks[0], 0); assert.equal(ticks[1], 500); assert.equal(ticks.at(-1), 800000, 'the top is what the host takes')
   assert.ok(ticks.every((k, i) => i === 0 || k > ticks[i - 1]), 'strictly increasing')
-  // the R10 numbers of ISO 3, 1.00 1.25 1.60 2.00 2.50 3.15 4.00 5.00 6.30 8.00, in each decade
-  const r10 = [100, 125, 160, 200, 250, 315, 400, 500, 630, 800]
-  for (const decade of [10, 100, 1000]) for (const r of r10) assert.ok(ticks.includes(r * decade), `${r * decade} Kbps is a position`)
-  assert.deepEqual(ticks.filter((k) => k >= 1000 && k < 10000), r10.map((r) => r * 10), 'ten positions in the decade 1 to 10 Mbps')
-  // a constant ratio, before rounding: no step is more than 1.4 times the one before or under 1.2
-  for (let i = 2; i < ticks.length; i += 1) { const ratio = ticks[i] / ticks[i - 1]; assert.ok(ratio > 1.19 && ratio < 1.41, `${ticks[i - 1]} to ${ticks[i]}: ${ratio}`) }
+  // exact segment boundaries matching Moonlight v+ (shifted by +1 for position 0 = automatic)
+  const boundaries = [
+    [1, 500],
+    [10, 5000],
+    [11, 6000],
+    [25, 20000],
+    [26, 22000],
+    [40, 50000],
+    [41, 55000],
+    [50, 100000],
+    [51, 110000],
+    [59, 190000],
+    [60, 200000],
+    [61, 250000],
+    [64, 400000],
+    [65, 500000],
+    [68, 800000],
+  ]
+  for (const [p, kbps] of boundaries) {
+    assert.equal(bitrateFromProgress(p), kbps, `progress ${p}`)
+    assert.equal(bitrateSliderProgress(kbps), p, `${kbps} Kbps`)
+  }
+  // exact step size within each segment
+  const stepRanges = [
+    [1, 10, 500],
+    [10, 25, 1000],
+    [25, 40, 2000],
+    [40, 50, 5000],
+    [50, 60, 10000],
+    [60, 64, 50000],
+    [64, 68, 100000],
+  ]
+  for (const [from, to, step] of stepRanges) {
+    for (let p = from; p < to; p += 1) assert.equal(ticks[p + 1] - ticks[p], step, `step ${p}->${p + 1}`)
+  }
   for (let p = 0; p <= BITRATE_SLIDER_MAX_PROGRESS; p += 1) assert.equal(bitrateSliderProgress(bitrateFromProgress(p)), p)
 })
 
-test('a value between two positions is shown at the nearest one by ratio; the ends and bad input are kept in the track', () => {
+test('a value between two positions snaps to the nearest tick; the ends and bad input are kept in the track', () => {
   assert.equal(bitrateSliderProgress(0), 0); assert.equal(bitrateSliderProgress(undefined), 0); assert.equal(bitrateSliderProgress('x'), 0)
   assert.equal(bitrateSliderProgress(1), 1, 'under the lowest position: the lowest, never automatic'); assert.equal(bitrateSliderProgress(499), 1)
   assert.equal(bitrateSliderProgress(5000000), BITRATE_SLIDER_MAX_PROGRESS)
-  assert.equal(bitrateFromProgress(bitrateSliderProgress(65432)), 63000); assert.equal(bitrateFromProgress(bitrateSliderProgress(70000)), 63000); assert.equal(bitrateFromProgress(bitrateSliderProgress(72000)), 80000)
+  assert.equal(bitrateFromProgress(bitrateSliderProgress(65432)), 65000); assert.equal(bitrateFromProgress(bitrateSliderProgress(70000)), 70000); assert.equal(bitrateFromProgress(bitrateSliderProgress(72000)), 70000); assert.equal(bitrateFromProgress(bitrateSliderProgress(72500)), 75000)
   assert.equal(bitrateFromProgress(-4), 0); assert.equal(bitrateFromProgress(500), 800000); assert.equal(bitrateFromProgress('7.4'), bitrateFromProgress(7)); assert.equal(bitrateFromProgress(NaN), 0)
-  // the recommended bitrates that public guidance gives for common formats (Mbps) are each within about 10 % of a position
-  for (const mbps of [6, 8, 12, 17, 24, 34, 35, 50]) { const at = bitrateFromProgress(bitrateSliderProgress(mbps * 1000)) / 1000; assert.ok(Math.abs(at / mbps - 1) <= 0.101, `${mbps} Mbps is shown at ${at}`) }
+  // every standard preset lands on an exact tick
+  for (const mbps of [5, 10, 20, 40, 50, 80, 100, 120, 200, 400, 800]) assert.equal(bitrateFromProgress(bitrateSliderProgress(mbps * 1000)), mbps * 1000, `${mbps} Mbps`)
 })
 
-test('the marks of the track stand at the start and at 1, 10 and 100 Mbps', () => {
-  assert.deepEqual(bitrateSegmentMarks.length, 4); assert.equal(bitrateSegmentMarks[0], 0)
-  assert.deepEqual(bitrateSegmentMarks.slice(1).map((f) => bitrateFromProgress(f * BITRATE_SLIDER_MAX_PROGRESS)), [1000, 10000, 100000])
+test('the segment marks stand at automatic and each step-size boundary (5, 20, 50, 100, 200 and 400 Mbps)', () => {
+  assert.equal(bitrateSegmentMarks.length, 7); assert.equal(bitrateSegmentMarks[0], 0)
+  assert.deepEqual(bitrateSegmentMarks.slice(1).map((f) => bitrateFromProgress(f * BITRATE_SLIDER_MAX_PROGRESS)), [5000, 20000, 50000, 100000, 200000, 400000])
   assert.ok(bitrateSegmentMarks.every((f, i) => i === 0 || f > bitrateSegmentMarks[i - 1]))
 })

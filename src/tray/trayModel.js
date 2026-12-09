@@ -1,5 +1,5 @@
 import { trayTexts } from './trayTexts.js'
-import { BITRATE_SLIDER_MAX_PROGRESS, bitrateChipMarks, bitrateFromProgress, bitrateKbps, bitrateSliderProgress, bitrateText } from '../settings/bitrate.js'
+import { BITRATE_SLIDER_MAX_PROGRESS, BITRATE_SLIDER_MIN_KBPS, bitrateChipMarks, bitrateFromProgress, bitrateKbps, bitrateSliderProgress, bitrateText } from '../settings/bitrate.js'
 
 // The tray menu, as data: today's items (src-tauri/src/tray/menu.rs of the Panel) laid out three ways. A layout is a model { variant, kind, root | order, pages }; a component draws a model for a state,
 // and the Panel's popup window (docs/context-menu-window.md) takes the same model across the window. No function lives in a model: an item is its id, and the id is what the host runs.
@@ -438,7 +438,7 @@ function withCurrent(options, value, order) {
 /**
  * One slider of the quick page for a state, or null when the host gave it nothing (no target display, no modes): { key, icon, label, min, max, step, pos, text, textAt(pos), valueAt(pos) }.
  * A slider over a list (resolution, refresh) is a slider over the list's positions, so it snaps to the modes the display really has; the scale is the list of steps the host reads from Windows for the target display (`state.sliders.dpi.options`; a phone-sized display stops at 200 %, a step beyond needs a sign-out); the current bitrate
- * is 1-800 Mbps on the shared logarithmic scale and is disabled without a RUNNING session. `valueAt(pos)` is what the host is asked to set.
+ * is 0.5-800 Mbps on the shared segmented scale and is disabled without a RUNNING session. `valueAt(pos)` is what the host is asked to set.
  */
 export function sliderView(key, state) {
   const sl = state?.sliders?.[key]
@@ -464,15 +464,15 @@ export function sliderView(key, state) {
     if (!v || !(sl.options || []).length) return null
     return { ...base, min: 0, max: list.length - 1, step: 1, pos: list.indexOf(v), ticks: tickMarks(list.length), text: `${v}%`, textAt: (p) => `${list[p]}%`, valueAt: (p) => list[p] }
   }
-  // bitrate: the current RUNNING session target in Kbps. The runtime endpoint requires at least 1 Mbps.
+  // bitrate: the current RUNNING session target in Kbps (0.5-800 Mbps, matching Moonlight v+).
   const current = bitrateKbps(sl.kbps)
-  const enabled = sl.enabled !== false && current >= 1000
+  const enabled = sl.enabled !== false && current >= BITRATE_SLIDER_MIN_KBPS
   const unknown = sl.unknown === true
-  const min = bitrateSliderProgress(1000)
+  const min = bitrateSliderProgress(BITRATE_SLIDER_MIN_KBPS)
   const pos = enabled ? Math.max(min, bitrateSliderProgress(current)) : min
   const textAt = (p) => { const kbps = bitrateFromProgress(p); return `${Math.round(kbps / 100) / 10} Mbps` }
   const idleText = unknown ? t.unknown : t.inactive
-  return { ...base, enabled, ticks: bitrateChipMarks([5, 10, 20, 50, 100, 200], 1000, 800000), min, max: BITRATE_SLIDER_MAX_PROGRESS, step: 1, pos, text: enabled ? bitrateText(current, t.auto) : idleText, textAt, valueAt: (p) => Math.max(1000, bitrateFromProgress(p)), offText: enabled ? '' : idleText }
+  return { ...base, enabled, ticks: bitrateChipMarks([5, 10, 20, 50, 100, 200], BITRATE_SLIDER_MIN_KBPS, 800000), min, max: BITRATE_SLIDER_MAX_PROGRESS, step: 1, pos, text: enabled ? bitrateText(current, t.auto) : idleText, textAt, valueAt: (p) => Math.max(BITRATE_SLIDER_MIN_KBPS, bitrateFromProgress(p)), offText: enabled ? '' : idleText }
 }
 /** The sliders a row asks for that the state can draw, in the row's order: the row's own `keys`, or (source: 'layout') the ones the person chose. */
 export const sliderKeysOf = (row, state) => (row.source === 'layout' ? layoutOf(state).sliders : row.keys || [])
