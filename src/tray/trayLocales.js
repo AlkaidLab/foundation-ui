@@ -68,6 +68,7 @@ export const TRAY_EXTRA = {
     },
   },
   zh_TW: {
+    vddName: "基地虛擬顯示器",
     edit: {
       open: "編輯",
       done: "完成",
