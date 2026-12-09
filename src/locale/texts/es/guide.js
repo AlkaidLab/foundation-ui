@@ -193,8 +193,8 @@ export default {
     "mismatch": "Las contraseñas no coinciden.",
     "match": "Las contraseñas coinciden.",
     "rule": "Al menos 12 caracteres.",
-    "length": "La contraseña necesita entre 12 y 128 caracteres.",
-    "usernameLength": "El nombre de usuario puede tener como máximo 128 bytes UTF-8.",
+    "length": "La contraseña necesita al menos 12 caracteres.",
+    "usernameLength": "El nombre de usuario es demasiado largo.",
     "note": "La contraseña no se vuelve a mostrar. Ambas quedan solo en este equipo.",
     "done": "Cuenta creada.",
     "exists": "Ya hay una cuenta."
