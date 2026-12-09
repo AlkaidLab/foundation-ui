@@ -56,6 +56,7 @@ test('the bitrate command: the tile says what the host does with the number, and
   assert.equal(recentCatalogue({ session: null, canRuntime: true, config: {} }, T)['live-bitrate'], null)
   const tile = src('../src/vue/tiles/TileLive.vue')
   assert.ok(tile.includes("emit('act', { type: 'runtime-bitrate', value: { client: d.value.client, kbps: Math.round(rate.value * 1000) } })"))
+  assert.ok(tile.includes('Math.min(hi.value, Math.max(lo.value, bitrateFromProgress(position)))'), 'clamps both the floor and a non-tick host cap')
 })
 
 test('the DualSense tuning: the common sliders the host applies, in the order of the gamepad page', () => {

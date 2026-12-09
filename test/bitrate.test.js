@@ -43,10 +43,15 @@ test('the chips: automatic first, the presets by size, a stored value that is no
   assert.equal(bitrateChips(0, 'Auto', [20, 50, 100, 0])[0].label, 'Auto')
 })
 
-test('the step buttons: automatic steps up to one step, the lowest step goes back to automatic, the range is kept', () => {
-  assert.equal(bitrateNudge(0, 5, 200), 5000); assert.equal(bitrateNudge(5000, -5, 200), 0); assert.equal(bitrateNudge(0, -5, 200), 0)
-  assert.equal(bitrateNudge('50000', 5, 200), 55000); assert.equal(bitrateNudge(198000, 5, 200), 200000); assert.equal(bitrateNudge(250000, 5, 200), 200000)
-  assert.equal(bitrateNudge(undefined, 5, 200), 5000, 'an unset key steps from automatic, not from the top of the range')
+test('the step buttons: step along the segmented scale, automatic steps to 0.5 Mbps and back, the range is kept', () => {
+  assert.equal(bitrateNudge(0, 1, 200), 500); assert.equal(bitrateNudge(500, 1, 200), 1000); assert.equal(bitrateNudge(500, -1, 200), 0); assert.equal(bitrateNudge(0, -1, 200), 0)
+  assert.equal(bitrateNudge(1000, -1, 200), 500); assert.equal(bitrateNudge(5000, 1, 200), 6000); assert.equal(bitrateNudge(5000, -1, 200), 4500)
+  assert.equal(bitrateNudge('50000', 1, 200), 55000); assert.equal(bitrateNudge('50000', -1, 200), 48000)
+  assert.equal(bitrateNudge(198000, 1, 200), 200000); assert.equal(bitrateNudge(198000, -1, 200), 190000)
+  assert.equal(bitrateNudge(65432, 1, 200), 70000); assert.equal(bitrateNudge(65432, -1, 200), 65000)
+  assert.equal(bitrateNudge(60000, 1, 63), 63000, 'never exceeds a non-tick ceiling')
+  assert.equal(bitrateNudge(250000, 1, 200), 200000); assert.equal(bitrateNudge(250000, -1, 200), 200000)
+  assert.equal(bitrateNudge(undefined, 1, 200), 500, 'an unset key steps from automatic, not from the top of the range')
 })
 
 test('the slider names the automatic position in the track (after the icon), in the bubble and for assistive technology', () => {

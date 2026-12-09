@@ -114,10 +114,20 @@ export function bitrateChips(raw, autoText, presets = BITRATE_PRESETS_MBPS) {
 }
 
 /**
- * The next value of a step button (Mbps, + or -) inside 0..maxMbps. Automatic steps up to one step and the lowest step goes back to automatic:
+ * The next value of a step button along the segmented scale (steps, + or -) inside 0..maxMbps.
+ * Automatic steps up to the lowest non-automatic tick (0.5 Mbps) and that tick steps back to automatic:
  * the buttons never jump from "the client decides" to the top of the range.
  */
-export function bitrateNudge(raw, deltaMbps, maxMbps = BITRATE_SLIDER_MAX_MBPS) {
-  const next = bitrateSliderMbps(raw) + deltaMbps
-  return Math.min(maxMbps, Math.max(0, next)) * 1000
+export function bitrateNudge(raw, deltaSteps = 1, maxMbps = BITRATE_SLIDER_MAX_MBPS) {
+  const step = Math.trunc(Number(deltaSteps) || 0)
+  const maxKbps = Math.max(0, Math.round(Number(maxMbps) || 0)) * 1000
+  const current = bitrateKbps(raw)
+  if (step === 0) return Math.min(maxKbps, current)
+  if (current > maxKbps) return maxKbps
+  const maxProgress = bitrateSliderProgress(maxKbps)
+  let pos = bitrateSliderProgress(current)
+  if (step > 0 && bitrateFromProgress(pos) > current) pos -= 1
+  else if (step < 0 && bitrateFromProgress(pos) < current) pos += 1
+  const next = Math.min(maxProgress, Math.max(0, pos + step))
+  return Math.min(maxKbps, bitrateFromProgress(next))
 }

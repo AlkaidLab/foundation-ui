@@ -25,7 +25,7 @@ const marks = computed(() => bitrateChipMarks([5, 10, 20, 50, 100, 200], lo.valu
 const sliderSize = 'm'
 const rateProgress = computed({
   get: () => Math.min(span.value.max, Math.max(span.value.min, bitrateSliderProgress(rate.value * 1000))),
-  set: (position) => { rate.value = Math.max(lo.value, bitrateFromProgress(position)) / 1000 },
+  set: (position) => { rate.value = Math.min(hi.value, Math.max(lo.value, bitrateFromProgress(position))) / 1000 },
 })
 const sendRate = () => { if (!props.preview) emit('act', { type: 'runtime-bitrate', value: { client: d.value.client, kbps: Math.round(rate.value * 1000) } }) }
 const levels = reactive({})
