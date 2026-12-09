@@ -1,3 +1,4 @@
+import { canonicalLocale } from '../locale/texts/resolve.js'
 import { trayTexts } from './trayTexts.js'
 import { BITRATE_SLIDER_MAX_PROGRESS, BITRATE_SLIDER_MIN_KBPS, bitrateChipMarks, bitrateFromProgress, bitrateKbps, bitrateSliderProgress, bitrateText } from '../settings/bitrate.js'
 
@@ -357,10 +358,21 @@ export function stateOf(name) { return name === 'idle' ? MOCK_IDLE : name === 'd
 
 /** the words of a state's language */
 export const tx = (state) => trayTexts(state?.locale)
-/** An item's label: the host's (the same words as its native menu, in the person's language) else the Chinese label of the design. */
-export const labelOf = (id, state) => state?.labels?.[id] || ITEMS[id]?.label || id
-/** The label of a tile or a split button: the short one of the state's language, else the full label. */
-export const shortOf = (id, state) => tx(state).short?.[id] || ITEMS[id]?.short || labelOf(id, state)
+/** The popup supplies native labels; the settings editor only supplies its locale. */
+export function labelOf(id, state) {
+  if (state?.labels?.[id]) return state.labels[id]
+  const locale = canonicalLocale(state?.locale)
+  if (locale === 'zh') return ITEMS[id]?.label || id
+  const t = tx(state)
+  if (!['en', 'en_US', 'en_GB', 'ja'].includes(locale) && t.short?.[id]) return t.short[id]
+  return t.labels?.[id] || ITEMS[id]?.label || id
+}
+export function shortOf(id, state) {
+  const short = tx(state).short?.[id]
+  if (short) return short
+  if (canonicalLocale(state?.locale) === 'zh' && ITEMS[id]?.short) return ITEMS[id].short
+  return labelOf(id, state)
+}
 /** The title of a page; the quick panel (`variant` 'v3') has three pages of its own, 显示 and 设置与帮助, that take the names of the old 显示器 and 设置 drill targets. */
 export const pageTitle = (page, state, variant = '') => (variant === 'v3' && tx(state).pagesV3?.[page]) || tx(state).pages[page] || PAGES[page]?.title || page
 export const vddName = (state) => state?.vdd?.name || tx(state).vddName
