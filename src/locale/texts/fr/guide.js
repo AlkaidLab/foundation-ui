@@ -194,6 +194,7 @@ export default {
     "match": "Les mots de passe correspondent.",
     "rule": "Au moins 12 caractères.",
     "length": "Le mot de passe doit comporter au moins 12 caractères.",
+    "lengthMax": "Le mot de passe est trop long.",
     "usernameLength": "Le nom d’utilisateur est trop long.",
     "note": "Le mot de passe ne sera plus affiché. Les deux restent seulement sur cet ordinateur.",
     "done": "Compte créé.",

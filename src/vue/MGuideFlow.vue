@@ -159,7 +159,7 @@ const accountError = computed(() => (form.confirm && form.password !== form.conf
 const usernameError = computed(() => (form.username && passwordSize(form.username) > USERNAME_MAX ? T.value.account.usernameLength : ''))
 const passwordError = computed(() => {
   const size = passwordSize(form.password)
-  return form.password && (size < PASSWORD_MIN || size > PASSWORD_MAX) ? T.value.account.length : ''
+  return !form.password ? '' : size < PASSWORD_MIN ? T.value.account.length : size > PASSWORD_MAX ? T.value.account.lengthMax : ''
 })
 const accountOk = computed(() => !validateAccount(form))
 

@@ -194,6 +194,7 @@ export default {
     "match": "Die Passwörter stimmen überein.",
     "rule": "Mindestens 12 Zeichen.",
     "length": "Das Passwort braucht mindestens 12 Zeichen.",
+    "lengthMax": "Das Passwort ist zu lang.",
     "usernameLength": "Der Benutzername ist zu lang.",
     "note": "Das Passwort wird nicht erneut angezeigt. Beides bleibt nur auf diesem Computer.",
     "done": "Konto erstellt.",

@@ -194,6 +194,7 @@ export default {
     "match": "Hesla se shodují.",
     "rule": "Nejméně 12 znaků.",
     "length": "Heslo musí mít alespoň 12 znaků.",
+    "lengthMax": "Heslo je příliš dlouhé.",
     "usernameLength": "Uživatelské jméno je příliš dlouhé.",
     "note": "Heslo se už znovu nezobrazí. Obojí se ukládá jen do tohoto počítače.",
     "done": "Účet byl vytvořen.",

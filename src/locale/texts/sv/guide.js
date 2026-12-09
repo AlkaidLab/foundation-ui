@@ -194,6 +194,7 @@ export default {
     "match": "Lösenorden stämmer överens.",
     "rule": "Minst 12 tecken.",
     "length": "Lösenordet måste vara minst 12 tecken.",
+    "lengthMax": "Lösenordet är för långt.",
     "usernameLength": "Användarnamnet är för långt.",
     "note": "Lösenordet visas inte igen. Båda sparas bara på den här datorn.",
     "done": "Kontot skapades.",
