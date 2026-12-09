@@ -20,6 +20,8 @@
     content: ''; position: absolute;
     inset-block: min(0px, calc((100% - var(--m-hit)) / 2)); inset-inline: min(0px, calc((100% - var(--m-hit)) / 2));
   }
+  /* Leave at least 18px between the 32px pin and the 28px help button on hybrid touch screens. */
+  .m-expert__toggle > .m-item__more + .m-info { margin-inline-start: 10px; }
   /* Download starts only inside its visible button, including on touch screens. */
   .m-b2dl .m-b2__btn::after { content: none; }
   /* the splitter is 16 px wide and as tall as the pane. Its slop (::before; its ::after is the grip) is 24 px wide, not a finger: the splitter sits on the edge of the list, and a slop of 48 px took the taps of the chips and buttons beside it (found by the audit's steal check) */
