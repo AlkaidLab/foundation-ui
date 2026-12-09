@@ -34,11 +34,20 @@ let counter = 0
 
 const inFrame = () => typeof window !== 'undefined' && window.parent && window.parent !== window
 
+// Chromium exposes the embedding origin even when the referrer is suppressed.
+function parentOrigin() {
+  const ancestor = window.location?.ancestorOrigins?.[0]
+  if (ancestor && ancestor !== 'null') return ancestor
+  try { const origin = new URL(document.referrer).origin; return origin === 'null' ? '' : origin } catch { return '' }
+}
+
 function listen() {
   if (listening || typeof window === 'undefined') return
   listening = true
   window.addEventListener('message', (event) => {
-    if (event.source !== window.parent || !event.data) return
+    if (!inFrame() || event.source !== window.parent || !event.data) return
+    const origin = parentOrigin()
+    if (!origin || event.origin !== origin) return
     if (event.data.type === MODAL_FRAME) {
       const set = (name, value) => document.documentElement.style.setProperty(name, `${Number.isFinite(value) ? Math.round(value) : 0}px`)
       set('--m-frame-dx', event.data.dx); set('--m-frame-dy', event.data.dy)
@@ -56,7 +65,11 @@ function listen() {
 export function useModalBridge(open, close) {
   const id = `m${++counter}-${Math.random().toString(36).slice(2, 8)}`
   const entry = { id, close }
-  const post = (value) => { if (inFrame()) window.parent.postMessage({ type: MODAL_OPEN, id, open: !!value }, '*') }
+  const post = (value) => {
+    if (!inFrame()) return
+    const origin = parentOrigin()
+    if (origin) window.parent.postMessage({ type: MODAL_OPEN, id, open: !!value }, origin)
+  }
   const sync = (value) => {
     const at = closers.indexOf(entry)
     if (value && at < 0) closers.push(entry)
