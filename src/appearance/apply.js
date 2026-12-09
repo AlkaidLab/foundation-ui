@@ -201,6 +201,7 @@ function relayout({ fade = 160 } = {}) {
 // The themes the person may choose next (the other dark variant, every preset colour) are worked out one per idle slice after the one that is shown,
 // so a click on a swatch or on the pure-black variant finds its colours ready instead of computing them inside the click.
 let warmedFor = ''
+let warmGeneration = 0
 // the time of the last pointer, key or wheel input: the preparation of the next themes (below) works only when nobody has touched the window for this long
 const WARM_QUIET_MS = 4000
 let lastInputAt = -Infinity
@@ -216,9 +217,10 @@ function warmNextThemes(s, black) {
   if (warmedFor === key || typeof setTimeout !== 'function') return
   try { if (localStorage.getItem('foundation-ui.theme-warm') === 'off') return } catch { /* storage unavailable */ }
   warmedFor = key
+  const generation = ++warmGeneration
   // one scheme of one theme per job (about 20 ms), and only while nobody is using the window
   const jobs = []
-  if (lastPic) jobs.push(() => warmTheme({ ...lastPic.seeds, black: !black, style: s.colorStyle }, 'dark'))
+  if (lastPic) jobs.push(() => warmTheme({ ...lastPic.seeds, black: !black, style: s.colorStyle, exactPrimary: s.color === 'custom' }, 'dark'))
   for (const p of PRESET_SEEDS || []) {
     const theme = () => ({ ...seedFor({ ...s, color: 'preset', preset: p.id }, null), black, style: s.colorStyle })
     jobs.push(() => warmTheme(theme(), 'light'), () => warmTheme(theme(), 'dark'))
@@ -227,6 +229,7 @@ function warmNextThemes(s, black) {
   watchInput()
   const step = () => {
     // a job is a task of about 20 ms of colour science (the HCT solver behind Material dynamic colours): it must not fall into the frame of a click or of a page that has just opened, so it also waits while the window is being used
+    if (generation !== warmGeneration) return
     if (inputPending() || performance.now() - lastInputAt < WARM_QUIET_MS || (typeof document !== 'undefined' && document.visibilityState === 'hidden')) { setTimeout(step, 700); return }
     const job = jobs.shift()
     if (!job) return
@@ -262,11 +265,11 @@ function afterPaint(fn) {
 
 // The scrims are colour-science (HCT) work, about 13 ms; going between the overview and another page asks for the same two answers again and again.
 const scrimMemo = new Map()
-function cachedScrims(seeds, stats, dim, blur, black, style) {
-  const key = JSON.stringify([seeds, stats, dim, blur, black, style])
+function cachedScrims(seeds, stats, dim, blur, black, style, exactPrimary) {
+  const key = JSON.stringify([seeds, stats, dim, blur, black, style, exactPrimary])
   let value = scrimMemo.get(key)
   if (!value) {
-    value = scrimsFor(seeds, stats, dim, blur, { black, style })
+    value = scrimsFor(seeds, stats, dim, blur, { black, style, exactPrimary })
     if (scrimMemo.size >= 16) scrimMemo.delete(scrimMemo.keys().next().value)
     scrimMemo.set(key, value)
   }
@@ -277,7 +280,7 @@ function cachedScrims(seeds, stats, dim, blur, black, style) {
 function applyFrost(root) {
   if (!lastState || !lastPic) return null
   const frost = frostFor(lastState, scope)
-  const scrims = cachedScrims(lastPic.seeds, lastPic.stats, frost.dim, frost.blur, lastState.dark === 'black', lastState.colorStyle)
+  const scrims = cachedScrims(lastPic.seeds, lastPic.stats, frost.dim, frost.blur, lastState.dark === 'black', lastState.colorStyle, lastState.color === 'custom')
   root.dataset.dark = lastState.dark === 'black' ? 'black' : 'tinted'
   root.style.setProperty('--m-scrim-light', String(scrims.light.alpha)); root.style.setProperty('--m-scrim-dark', String(scrims.dark.alpha))
   root.style.setProperty('--m-wp-blur', `${frost.blur}px`)
@@ -327,7 +330,7 @@ export async function applyAppearance(root, s, { file = '', timeout = 8000 } = {
   const solid = (state) => {
     theming()
     root.classList.remove('m-has-wallpaper'); root.style.removeProperty('--m-wallpaper')
-    applyTheme(root, { ...seedFor(s, null), black: s.dark === 'black', style: s.colorStyle })
+    applyTheme(root, { ...seedFor(s, null), black: s.dark === 'black', style: s.colorStyle, exactPrimary: s.color === 'custom' })
     root.dataset.dark = s.dark === 'black' ? 'black' : 'tinted'
     root.dataset.wallpaper = state
     persistBoot(root, s, null)
@@ -352,12 +355,16 @@ export async function applyAppearance(root, s, { file = '', timeout = 8000 } = {
     root.classList.add('m-has-wallpaper')
     const next = { css, url: pic.gradient ? '' : url, picture, readable: !!pic.readable && !pic.gradient, gradient: !!pic.gradient }
     if (!shown || shown.css !== css) await showLayer(next); else { shown = next; if (shownBlur !== currentBlur()) await relayout({ fade: 160 }) }
-    applyTheme(root, { ...seeds, black: s.dark === 'black', style: s.colorStyle })
+    if (mine !== seq) return 'superseded'
+    applyTheme(root, { ...seeds, black: s.dark === 'black', style: s.colorStyle, exactPrimary: s.color === 'custom' })
     warmNextThemes(s, s.dark === 'black')
     root.dataset.wallpaper = tonal ? 'solid' : 'wallpaper'
     root.dataset.wallpaperId = picture ? picture.id : tonal ? 'tonal' : s.source
     // the record the sign-in page paints its first frame from (colours, mode, frost, a tiny copy of the picture)
-    void (async () => { const img = next.readable && !next.gradient ? await shownImage(next).catch(() => null) : null; persistBoot(root, s, { img, picture, gradient: next.gradient ? css : '' }) })()
+    void (async () => {
+      const img = next.readable && !next.gradient ? await shownImage(next).catch(() => null) : null
+      if (mine === seq) persistBoot(root, s, { img, picture, gradient: next.gradient ? css : '' })
+    })()
     return 'wallpaper'
   } catch {
     if (mine !== seq) return 'superseded'

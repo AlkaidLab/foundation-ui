@@ -13,6 +13,17 @@ const LABELS = [['primary', 'onPrimary'], ['primaryContainer', 'onPrimaryContain
 const MODES = [[false, false], [true, false], [true, true]]
 const scheme = (seed, style, dark = false, black = false) => schemeColors(seed, { dark, black, variant: dark ? DEFAULT_VARIANTS.dark : DEFAULT_VARIANTS.light, style })
 
+test('custom colours preserve their primary RGB and readable label in every style and mode', () => {
+  for (const hex of ['#808080', '#ff0000', '#ffffff', '#000000']) for (const style of COLOR_STYLES) for (const [dark, black] of MODES) {
+    const roles = schemeColors(hex, { dark, black, style, exactPrimary: true })
+    if (hex !== '#ff0000') {
+      for (const role of ['primaryContainer', 'track', 'heroSurface', 'secondaryContainer']) assert.match(roles[role], /^#([a-f0-9]{2})\1\1$/i, role)
+    }
+    assert.equal(roles.primary, hex)
+    assert.ok(ratio(roles.primary, roles.onPrimary) >= 4.5)
+  }
+})
+
 test('the styles are 清亮 (bright, the default), 经典 (classic) and 素雅 (quiet)', () => {
   assert.deepEqual([...COLOR_STYLES], ['bright', 'classic', 'quiet'])
   assert.equal(DEFAULT_STYLE, 'bright'); assert.equal(DEFAULTS.colorStyle, 'bright')

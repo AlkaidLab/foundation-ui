@@ -3,6 +3,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import MSeg from './MSeg.vue'
 import MDockClock from './MDockClock.vue'
 import MIcon from './MIcon.vue'
+import MDialog from './MDialog.vue'
+import { pendingTexts } from '../pending/texts.js'
 import MButton from './MButton.vue'
 import MSlider from './MSlider.vue'
 import MSliderItem from './MSliderItem.vue'
@@ -28,6 +30,17 @@ const props = defineProps({ locale: { type: String, default: 'en' }, compact: { 
 const ap = useAppearance()
 const T = computed(() => appearanceTexts(props.locale))
 const s = ap.state
+const customDraft = ref(s.custom)
+const colorDialog = ref(false)
+function openColorDialog() {
+  customDraft.value = s.custom
+  colorDialog.value = true
+}
+function commitCustom() {
+  const hex = customDraft.value
+  colorDialog.value = false
+  if (s.color !== 'custom' || s.custom !== hex) void ap.set({ color: 'custom', custom: hex })
+}
 const url = ref(s.url)
 const picker = ref(null)
 const wall = computed(() => s.background === 'wallpaper')
@@ -109,7 +122,7 @@ const previewVars = computed(() => (baked.value ? { ...previewStyle.value, '--m-
 const dark = computed(() => s.mode === 'dark' || (s.mode === 'system' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches))
 const seed = computed(() => seedFor(s, ap.wallpaperSeeds.value)[dark.value ? 'dark' : 'light'])
 const styleCards = computed(() => COLOR_STYLES.map((id) => {
-  const c = schemeColors(seed.value, { dark: dark.value, black: dark.value && s.dark === 'black', variant: dark.value ? DEFAULT_VARIANTS.dark : DEFAULT_VARIANTS.light, style: id })
+  const c = schemeColors(seed.value, { dark: dark.value, black: dark.value && s.dark === 'black', variant: dark.value ? DEFAULT_VARIANTS.dark : DEFAULT_VARIANTS.light, style: id, exactPrimary: s.color === 'custom' })
   return { id, name: T.value[`style${id[0].toUpperCase()}${id.slice(1)}`], note: T.value[`style${id[0].toUpperCase()}${id.slice(1)}Note`], card: dark.value ? c.surfaceContainerHigh : c.surfaceBright, vars: { '--st-surface': c.surface, '--st-hero': c.heroSurface, '--st-container': c.surfaceContainerHigh, '--st-p': c.primary, '--st-s': c.secondary, '--st-t': c.tertiary, '--st-on': c.onHeroSurface } }
 }))
 // a swatch that is hardly told from the card it lies on (a very dark seed in the dark scheme, a very light one in the light scheme) gets a thin ring
@@ -201,8 +214,15 @@ const applyUrl = () => ap.set({ background: 'wallpaper', source: 'url', url: url
       <h4 class="m-ap__sub">{{ T.basicColours }}</h4>
       <div class="m-ap__colours" role="radiogroup" :aria-label="T.basicColours">
         <button v-for="p in PRESET_SEEDS" :key="p.id" type="button" role="radio" class="m-ap__swatch" :class="{ 'has-ring': ringed(p.hex) }" :style="{ '--sw': p.hex }" :aria-checked="s.color === 'preset' && s.preset === p.id" :aria-label="p.id" :title="p.id" @click="ap.set({ color: 'preset', preset: p.id })"><MIcon name="check" /></button>
-        <label class="m-ap__swatch m-ap__swatch--custom has-ring" :class="{ 'is-on': s.color === 'custom' }" :style="{ '--sw': s.color === 'custom' ? s.custom : 'var(--md-sys-color-surface-container-highest)' }" :title="T.custom" :data-tip="T.custom"><MIcon :name="s.color === 'custom' ? 'check' : 'colorize'" /><input type="color" :value="s.custom" :aria-label="T.custom" @input="ap.set({ color: 'custom', custom: $event.target.value })"></label>
+        <button type="button" role="radio" :aria-checked="s.color === 'custom'" @click="openColorDialog" class="m-ap__swatch m-ap__swatch--custom has-ring" :class="{ 'is-on': s.color === 'custom' }" :style="{ '--sw': s.color === 'custom' ? s.custom : 'var(--md-sys-color-surface-container-highest)' }" :title="T.custom" :data-tip="T.custom"><MIcon :name="s.color === 'custom' ? 'check' : 'colorize'" /></button>
       </div>
+      <MDialog v-model="colorDialog" :title="T.custom">
+        <input type="color" v-model="customDraft" :aria-label="T.custom"> <output>{{ customDraft }}</output>
+        <template #actions>
+          <MButton variant="text" @click="colorDialog = false">{{ pendingTexts(locale).cancel }}</MButton>
+          <MButton @click="commitCustom">{{ T.apply }}</MButton>
+        </template>
+      </MDialog>
       <p class="m-ap__note">{{ s.color === 'wallpaper' ? T.fromWallpaper : s.color === 'preset' ? T.preset : T.custom }}</p>
     </section>
 
