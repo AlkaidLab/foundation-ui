@@ -31,7 +31,7 @@ import { useGuideLook } from './guideLook.js'
 import MGuideAddress from './MGuideAddress.vue'
 import { useReleaseAssets } from './useReleaseAssets.js'
 import { readOs, writeOs } from '../clients/osChoice.js'
-import { CONNECT_CHECKS, PASSWORD_MAX, PASSWORD_MIN, PIN_LENGTH, unavailablePages, canPair, deviceOf, findNewClient, isLast, passwordSize, pickSession, qrPath, readProgress, sessionLine, startIndex, validateAccount, writeProgress } from './guideModel.js'
+import { CONNECT_CHECKS, PASSWORD_MAX, PASSWORD_MIN, PIN_LENGTH, USERNAME_MAX, unavailablePages, canPair, deviceOf, findNewClient, isLast, passwordSize, pickSession, qrPath, readProgress, sessionLine, startIndex, validateAccount, writeProgress } from './guideModel.js'
 import { fillText, guideTexts } from './guideTexts.js'
 import { createGuideFunnel } from '../telemetry/guideEvents.js'
 import { useGuideLibrary } from './guideLibrary.js'
@@ -156,6 +156,7 @@ const accountDone = ref(false)
 const leaving = ref(false)
 let leaveNow = null // what the product gives to go at once (the old 8 s countdown had 「立即跳转」; the redirect is 2 s now and the button stays)
 const accountError = computed(() => (form.confirm && form.password !== form.confirm ? T.value.account.mismatch : ''))
+const usernameError = computed(() => (form.username && passwordSize(form.username) > USERNAME_MAX ? T.value.account.usernameLength : ''))
 const passwordError = computed(() => {
   const size = passwordSize(form.password)
   return form.password && (size < PASSWORD_MIN || size > PASSWORD_MAX) ? T.value.account.length : ''
@@ -509,7 +510,7 @@ onBeforeUnmount(() => { edgeObserver?.disconnect(); footObserver?.disconnect() }
           <template v-else-if="pageId === 'account'">
             <form id="m-guide-account" class="m-guide__form" novalidate @submit.prevent="submitAccount" @keydown="submitOnEnter">
               <MGroup>
-                <MFieldItem v-model="form.username" :label="T.account.username" autocomplete="username" :disabled="accountDone" />
+                <MFieldItem v-model="form.username" :label="T.account.username" autocomplete="username" :disabled="accountDone" :error="usernameError" />
                 <MFieldItem v-model="form.password" type="password" :label="T.account.password" autocomplete="new-password" required :disabled="accountDone" :error="passwordError" :supporting="passwordError ? '' : [T.account.rule, T.account.note, T.account.local].filter(Boolean).join(' ')" />
                 <MFieldItem v-model="form.confirm" type="password" :label="T.account.confirm" autocomplete="new-password" required :disabled="accountDone" :error="accountError" :supporting="!accountError && form.confirm && form.password ? T.account.match : ''" />
               </MGroup>

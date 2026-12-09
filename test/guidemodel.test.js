@@ -151,6 +151,7 @@ test('setup completed follows the host flag', () => {
 test('the account needs a name, a password of 12 to 128 characters and the same password twice', () => {
   assert.equal(validateAccount({ username: 'sunshine', password: 'a-long-password', confirm: 'a-long-password' }), '')
   assert.equal(validateAccount({ username: '', password: 'a-long-password', confirm: 'a-long-password' }), 'accountMissing')
+  assert.equal(validateAccount({ username: 'x'.repeat(129), password: 'a-long-password', confirm: 'a-long-password' }), 'accountUsernameLength')
   assert.equal(validateAccount({ username: 'x', password: '', confirm: '' }), 'accountMissing')
   assert.equal(validateAccount({ username: 'x', password: 'a-long-password', confirm: 'other-password' }), 'accountMismatch')
   assert.equal(validateAccount({ username: 'x', password: 'short', confirm: 'short' }), 'accountLength')

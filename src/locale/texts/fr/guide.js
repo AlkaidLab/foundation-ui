@@ -194,6 +194,7 @@ export default {
     "match": "Les mots de passe correspondent.",
     "rule": "Au moins 12 caractères.",
     "length": "Le mot de passe doit comporter entre 12 et 128 caractères.",
+    "usernameLength": "Le nom d’utilisateur peut contenir au plus 128 octets UTF-8.",
     "note": "Le mot de passe ne sera plus affiché. Les deux restent seulement sur cet ordinateur.",
     "done": "Compte créé.",
     "exists": "Un compte existe déjà."

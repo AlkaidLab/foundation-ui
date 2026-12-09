@@ -194,6 +194,7 @@ export default {
     "match": "Parolalar eşleşiyor.",
     "rule": "En az 12 karakter.",
     "length": "Parola 12 ile 128 karakter arasında olmalı.",
+    "usernameLength": "Kullanıcı adı en çok 128 UTF-8 baytı olabilir.",
     "note": "Parola bir daha gösterilmez. İkisi de yalnızca bu bilgisayarda saklanır.",
     "done": "Hesap oluşturuldu.",
     "exists": "Zaten bir hesap var."

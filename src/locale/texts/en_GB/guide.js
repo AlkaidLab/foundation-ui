@@ -194,6 +194,7 @@ export default {
     "match": "The passwords match.",
     "rule": "At least 12 characters.",
     "length": "The password needs 12 to 128 characters.",
+    "usernameLength": "The user name can be at most 128 UTF-8 bytes.",
     "note": "The password is not shown again. Both are stored on this computer only.",
     "done": "Account created.",
     "exists": "An account already exists."
