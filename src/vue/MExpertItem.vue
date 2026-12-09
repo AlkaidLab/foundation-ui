@@ -51,10 +51,10 @@ onBeforeUnmount(cancelPress)
         </span>
         <span v-if="changed" class="m-chip m-chip--info m-expert__chip">{{ t('changed', 'Changed') }}</span>
         <span v-if="risk" class="m-chip m-chip--warn m-expert__chip"><MIcon name="warning" />{{ t('risk', 'Confirmed on save') }}</span>
+        <span v-if="canPin" class="m-item__more" role="button" tabindex="0" :aria-label="pin.title" aria-haspopup="menu" @click.stop.prevent="openPin" @keydown.enter.stop.prevent="openPin" @keydown.space.stop.prevent="openPin" @pointerdown.stop><MIcon name="more_vert" /></span>
         <MInfo v-if="help" :text="help" />
         <MIconButton v-if="changed" icon="restart_alt" :label="t('reset', 'Reset to default')" :disabled="disabled" @click="emit('reset')" />
       </div>
-      <span v-if="canPin" class="m-item__more" role="button" tabindex="0" :aria-label="pin.title" aria-haspopup="menu" @click.stop.prevent="openPin" @keydown.enter.stop.prevent="openPin" @keydown.space.stop.prevent="openPin" @pointerdown.stop><MIcon name="more_vert" /></span>
       <div v-if="!stack" class="m-expert__control"><slot /></div>
     </div>
     <div v-if="stack" class="m-expert__control m-expert__control--stack"><slot /></div>
