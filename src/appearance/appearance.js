@@ -166,10 +166,10 @@ export function scrimFor({ stats: raw, surface, onSurface, card = surface, cardA
 }
 
 /** The scrim of both schemes for a seed and picture stats: { light, dark }. */
-export function scrimsFor(seeds, stats, dim, blur = 0, { black = false, style = DEFAULT_STYLE } = {}) {
+export function scrimsFor(seeds, stats, dim, blur = 0, { black = false, style = DEFAULT_STYLE, exactPrimary = false } = {}) {
   const out = {}
   for (const mode of ['light', 'dark']) {
-    const c = realSchemeColors(seeds[mode], { dark: mode === 'dark', variant: mode === 'light' ? 'vibrant' : 'tonalSpot', black, style })
+    const c = realSchemeColors(seeds[mode], { dark: mode === 'dark', variant: mode === 'light' ? 'vibrant' : 'tonalSpot', black, style, exactPrimary })
     const pageSolid = hexRgb(mode === 'dark' ? c.surface : c.surfaceContainer)
     out[mode] = scrimFor({ stats, surface: pageSolid, onSurface: hexRgb(c.onSurface), card: hexRgb(mode === 'dark' ? c.surfaceContainerHigh : c.surfaceBright), dim, blur })
   }

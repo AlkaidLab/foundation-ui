@@ -25,5 +25,4 @@
 .m-ap__colours .m-ap__swatch.has-ring::before { content: ''; position: absolute; inset: 1.5px; background: var(--sw, var(--md-sys-color-primary)); clip-path: var(--m-shape-cookie); }
 .m-ap__colours .m-ap__swatch.has-ring > .m-icon { position: relative; z-index: 1; }
 .m-ap__colours .m-ap__swatch--custom .m-icon { opacity: 1; filter: none; color: var(--md-sys-color-on-surface-variant); }
-.m-ap__colours .m-ap__swatch--custom.is-on .m-icon { color: #fff; }
-.m-ap__swatch--custom input[type='color'] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.m-ap__colours .m-ap__swatch--custom.is-on .m-icon { color: var(--md-sys-color-on-primary); }

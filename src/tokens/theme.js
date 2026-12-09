@@ -7,7 +7,7 @@ import { chartColors } from './chartColors.js'
 import { FILL_ROLES, SURFACE_ROLES, MUDDY, hctOf, isMuddyFill } from './muddy.js'
 import {
   Hct, MaterialDynamicColors, SchemeTonalSpot, SchemeExpressive, SchemeVibrant, SchemeNeutral, SchemeFidelity,
-  Blend, TonalPalette, argbFromHex, hexFromArgb, sourceColorFromImage,
+  Blend, argbFromLstar, lstarFromArgb, TonalPalette, argbFromHex, hexFromArgb, sourceColorFromImage,
 } from '@material/material-color-utilities'
 
 export const BRAND_SEEDS = Object.freeze({ light: '#4a9eff', dark: '#d4a5a5' })
@@ -149,12 +149,12 @@ const neutralSurfaces = (hue, chroma, tones) => Object.fromEntries(Object.entrie
 const best = (fill, hue) => { const f = argbFromHex(fill); const dark = Hct.from(hue, 20, 8).toInt(), light = Hct.from(hue, 6, 100).toInt(); return contrastOf(f, dark) >= contrastOf(f, light) ? hexFromArgb(dark) : hexFromArgb(light) }
 function fixPairs(o) { for (const [fill, on] of PAIRS) if (o[fill] && o[on] && contrastOf(argbFromHex(o[fill]), argbFromHex(o[on])) < 4.5) o[on] = best(o[fill], hueOfHex(o[fill])) }
 
-function styledColors(lib, seedHex, { dark, black, style }) {
+function styledColors(lib, seedHex, { dark, black, style, exactPrimary }) {
   const hue = Hct.fromInt(argbFromHex(seedHex)).hue
   const warm = hue >= MUDDY.hue[0] && hue <= MUDDY.hue[1]
   const o = { ...lib }
   if (style === 'bright') {
-    const hp = Math.max(62, hue - 22 * yellowWeight(hue)) // the accent's hue: a yellow seed is turned towards orange
+    const hp = exactPrimary ? hue : Math.max(62, hue - 22 * yellowWeight(hue)) // the accent's hue: a yellow seed is turned towards orange
     if (warm) { o.primary = dark ? H(hp, 80, 76) : H(hp, 95, 58); o.onPrimary = H(hp, 20, dark ? 12 : 8) }
     const sec = hueOfHex(lib.secondary), ter = hueOfHex(lib.tertiary)
     if (!dark) {
@@ -168,7 +168,7 @@ function styledColors(lib, seedHex, { dark, black, style }) {
     o.heroSurface = dark ? H(hue, 36, 84) : H(hue, 44, 91); o.onHeroSurface = H(hue, 20, 10)
     o.track = o.primary; o.onTrack = o.onPrimary
   } else if (style === 'quiet') {
-    const hp = Math.max(62, hue - 14 * yellowWeight(hue))
+    const hp = exactPrimary ? hue : Math.max(62, hue - 14 * yellowWeight(hue))
     Object.assign(o, neutralSurfaces(hue, dark ? 2.5 : 3, dark ? (black ? {} : NEUTRAL_DARK) : NEUTRAL_LIGHT))
     o.primary = dark ? H(hp, 95, 80) : H(hp, 100, 72); o.onPrimary = H(hp, 20, 8)
     if (!dark) Object.assign(o, { primaryContainer: H(hp + 4, 70, 90), onPrimaryContainer: H(hp, 24, 10), secondaryContainer: H(hp + 2, 75, 86), onSecondaryContainer: H(hp, 24, 10), tertiaryContainer: H(hp + 4, 70, 90), onTertiaryContainer: H(hp, 24, 10) })
@@ -216,11 +216,27 @@ const withTextRoles = (o, dark) => {
 }
 
 /** Colour roles of one scheme as { roleName: '#rrggbb' }, in a colour style (see above). `black` (dark only) swaps the surfaces for true black; the default dark keeps the tinted ones (Material You: N6 and the neutral tones of the seed's hue). */
-export function schemeColors(seedHex, { dark = false, variant = 'tonalSpot', contrast = 0, spec = '2025', black = false, style = DEFAULT_STYLE } = {}) {
+export function schemeColors(seedHex, { dark = false, variant = 'tonalSpot', contrast = 0, spec = '2025', black = false, style = DEFAULT_STYLE, exactPrimary = false } = {}) {
   if (!COLOR_STYLES.includes(style)) throw new Error(`unknown colour style ${style}`)
   const lib = libraryColors(seedHex, { dark, variant, contrast, spec, black })
-  if (style === 'classic') return withTextRoles({ ...lib, heroSurface: lib.primary, onHeroSurface: lib.onPrimary, track: lib.primary, onTrack: lib.onPrimary }, dark)
-  return withTextRoles(styledColors(lib, seedHex, { dark, black, style }), dark)
+  const roles = style === 'classic'
+    ? { ...lib, heroSurface: lib.primary, onHeroSurface: lib.onPrimary, track: lib.primary, onTrack: lib.onPrimary }
+    : styledColors(lib, seedHex, { dark, black, style, exactPrimary })
+  if (exactPrimary) {
+    const fill = argbFromHex(seedHex)
+    // A grey seed has no chosen hue. Keep the generated tones, including the track contrast,
+    // without synthesising colourful controls from its incidental CAM16 hue.
+    if (/^#([0-9a-f]{2})\1\1$/i.test(seedHex)) {
+      for (const role of Object.keys(roles)) {
+        if (!/error/i.test(role)) roles[role] = hexFromArgb(argbFromLstar(lstarFromArgb(argbFromHex(roles[role]))))
+      }
+    }
+    roles.primary = roles.surfaceTint = seedHex
+    roles.onPrimary = contrastOf(fill, 0xff000000) >= contrastOf(fill, 0xffffffff) ? '#000000' : '#ffffff'
+    if (style === 'classic') { roles.heroSurface = seedHex; roles.onHeroSurface = roles.onPrimary }
+    if (contrastOf(fill, argbFromHex(roles.surface)) >= 3) { roles.track = seedHex; roles.onTrack = roles.onPrimary }
+  }
+  return withTextRoles(roles, dark)
 }
 
 /**
@@ -270,9 +286,9 @@ function sheetFor(seed, options) {
   }
   return css
 }
-const sheetOptions = ({ light = BRAND_SEEDS.light, dark = BRAND_SEEDS.dark, variants = DEFAULT_VARIANTS, contrast = 0, black = false, style = DEFAULT_STYLE } = {}) => ({
-  light: [light, { dark: false, variant: variants.light, contrast, style }],
-  dark: [dark, { dark: true, variant: variants.dark, contrast, black, style }],
+const sheetOptions = ({ light = BRAND_SEEDS.light, dark = BRAND_SEEDS.dark, variants = DEFAULT_VARIANTS, contrast = 0, black = false, style = DEFAULT_STYLE, exactPrimary = false } = {}) => ({
+  light: [light, { dark: false, variant: variants.light, contrast, style, exactPrimary }],
+  dark: [dark, { dark: true, variant: variants.dark, contrast, black, style, exactPrimary }],
 })
 
 /** Works out the two sheets of a theme ahead (at idle), so that applying it later has nothing left to compute. */
@@ -283,7 +299,7 @@ export function warmTheme(theme, which = 'both') {
 }
 
 /** Apply a theme to an element at run time: both schemes, selected by the data-bs-theme attribute. */
-export function applyTheme(target, { light = BRAND_SEEDS.light, dark = BRAND_SEEDS.dark, variants = DEFAULT_VARIANTS, contrast = 0, black = false, style = DEFAULT_STYLE } = {}) {
+export function applyTheme(target, theme = {}) {
   const id = 'foundation-ui-theme'
   let sheet = target.ownerDocument.getElementById(id)
   if (!sheet) {
@@ -291,7 +307,7 @@ export function applyTheme(target, { light = BRAND_SEEDS.light, dark = BRAND_SEE
     sheet.id = id
     target.ownerDocument.head.appendChild(sheet)
   }
-  const sheets = sheetOptions({ light, dark, variants, contrast, black, style })
+  const sheets = sheetOptions(theme)
   const text = `:root, [data-bs-theme='light'], [data-theme='light'] {\n${sheetFor(...sheets.light)}\n}\n` +
     `[data-bs-theme='dark'], [data-theme='dark'] {\n${sheetFor(...sheets.dark)}\n}\n`
   if (sheet.textContent !== text) sheet.textContent = text
