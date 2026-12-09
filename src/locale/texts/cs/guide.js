@@ -192,6 +192,10 @@ export default {
     "missing": "Vyplňte uživatelské jméno a heslo dvakrát.",
     "mismatch": "Hesla se neshodují.",
     "match": "Hesla se shodují.",
+    "rule": "Nejméně 12 znaků.",
+    "length": "Heslo musí mít alespoň 12 znaků.",
+    "lengthMax": "Heslo je příliš dlouhé.",
+    "usernameLength": "Uživatelské jméno je příliš dlouhé.",
     "note": "Heslo se už znovu nezobrazí. Obojí se ukládá jen do tohoto počítače.",
     "done": "Účet byl vytvořen.",
     "exists": "Účet už existuje."

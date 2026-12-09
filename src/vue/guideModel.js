@@ -1,6 +1,7 @@
 import { CLIENTS, clientsForOs } from '../clients/catalogue.js'
 import { sessionClientLabel } from './clientLabel.js'
 import { formatOf, hdrOf, modesFor } from '../settings/codecFormat.js'
+import { PASSWORD_MAX, PASSWORD_MIN, passwordSize, USERNAME_MAX } from '../auth/model.js'
 // Pure model of the guided first run (MGuideFlow): the steps, the progress that survives a restart, the rule that opens the guide on
 // its own, and the small decisions of single steps (device and client, LAN address, pairing, sessions). No DOM and no Vue, so it can
 // be tested on its own. Nothing here talks to the host: the product passes the real data in and receives the actions out.
@@ -139,11 +140,17 @@ export function shouldAutoOpen({ setupCompleted, pairedCount, finished = false, 
 
 /* ---- account ---- */
 
-/** Same rules as the host's welcome form: a user name, a password and the same password twice. Returns '' or a key of the texts. */
+/** The password rule of the host (auth.cpp: 12..128), shared with the sign-in form. */
+export { PASSWORD_MAX, PASSWORD_MIN, USERNAME_MAX, passwordSize }
+
+/** Same rules as the host's welcome form: a user name, a password of 12 to 128 characters and the same password twice. Returns '' or a key of the texts. */
 export function validateAccount({ username = '', password = '', confirm = '' } = {}) {
   if (!String(username).trim()) return 'accountMissing'
+  if (passwordSize(username) > USERNAME_MAX) return 'accountUsernameLength'
   if (!password || !confirm) return 'accountMissing'
   if (password !== confirm) return 'accountMismatch'
+  const size = passwordSize(password)
+  if (size < PASSWORD_MIN || size > PASSWORD_MAX) return 'accountLength'
   return ''
 }
 

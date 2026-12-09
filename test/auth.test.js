@@ -43,6 +43,8 @@ test('every failure is one kind, and the host never says which of user or passwo
 })
 test('password limits are the host\'s: 12 to 128 characters, not the user name, and both entries equal', () => {
   assert.deepEqual(passwordIssues('a'.repeat(12)), []); assert.deepEqual(passwordIssues('a'.repeat(11)), ['too-short']); assert.deepEqual(passwordIssues('a'.repeat(129)), ['too-long'])
+  assert.deepEqual(passwordIssues('😀'.repeat(40)), ['too-long'], 'the host counts UTF-8 bytes, so 40 emoji are already over the limit')
+  assert.deepEqual(passwordIssues('😀'.repeat(2)), ['too-short'])
   assert.deepEqual(passwordIssues('Alice-Alice-123', { username: 'alice-alice-123' }), ['same-as-username'])
   assert.deepEqual(passwordIssues('a'.repeat(12), { confirm: 'b' }), ['mismatch']); assert.deepEqual(passwordIssues('a'.repeat(12), { confirm: 'a'.repeat(12) }), [])
 })
@@ -208,4 +210,22 @@ test('opening 安全与登录 again draws the kept account at once and the host 
   const after = useAuthSession(createAuthClient({ request: f.request, cookie: () => '' }))
   assert.equal(after.state.value, 'loading', 'a sign-out drops the kept account')
   forgetAuthSession()
+})
+
+test('every language carries the whole sign-in table: every English string, the same placeholders, and the units and ago helpers', () => {
+  const dig = (value, path) => path.split('.').reduce((node, key) => node?.[key], value)
+  const placeholders = (text) => [...new Set(String(text).match(/\{\w+\}/g) || [])].sort()
+  const english = Object.entries(authTexts('en')).flatMap(([key, value]) => (value && typeof value === 'object' ? Object.keys(value).map((sub) => ({ path: key + '.' + sub, value: value[sub] })) : [{ path: key, value }])).filter(({ value }) => typeof value === 'string' && value !== '')
+  for (const l of ['zh', 'zh_TW', 'de', 'fr', 'es', 'it', 'ja', 'ko', 'ru', 'uk', 'pt', 'pt_BR', 'bg', 'cs', 'pl', 'sv', 'tr']) {
+    const T = authTexts(l)
+    for (const { path, value } of english) {
+      const got = dig(T, path)
+      assert.equal(typeof got, 'string', 'missing ' + l + ' ' + path)
+      assert.notEqual(got, '', 'empty ' + l + ' ' + path)
+      assert.deepEqual(placeholders(got), placeholders(value), 'placeholders ' + l + ' ' + path)
+    }
+    for (const key of ['seconds', 'minutes', 'hours', 'days']) assert.equal(typeof T.units[key], 'function', 'units ' + l + ' ' + key)
+    assert.equal(typeof T.ago.now, 'string', 'ago.now ' + l); assert.notEqual(T.ago.now, '', 'ago.now empty ' + l)
+    for (const key of ['minutes', 'hours', 'days']) assert.equal(typeof T.ago[key], 'function', 'ago ' + l + ' ' + key)
+  }
 })

@@ -192,6 +192,10 @@ export default {
     "missing": "Fyll i användarnamnet och lösenordet två gånger.",
     "mismatch": "Lösenorden stämmer inte överens.",
     "match": "Lösenorden stämmer överens.",
+    "rule": "Minst 12 tecken.",
+    "length": "Lösenordet måste vara minst 12 tecken.",
+    "lengthMax": "Lösenordet är för långt.",
+    "usernameLength": "Användarnamnet är för långt.",
     "note": "Lösenordet visas inte igen. Båda sparas bara på den här datorn.",
     "done": "Kontot skapades.",
     "exists": "Ett konto finns redan."

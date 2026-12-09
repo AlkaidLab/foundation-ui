@@ -192,6 +192,10 @@ export default {
     "missing": "Preencha o nome de utilizador e a palavra-passe duas vezes.",
     "mismatch": "As palavras-passe não coincidem.",
     "match": "As palavras-passe coincidem.",
+    "rule": "Pelo menos 12 caracteres.",
+    "length": "A palavra-passe precisa de ter pelo menos 12 caracteres.",
+    "lengthMax": "A palavra-passe é demasiado comprida.",
+    "usernameLength": "O nome de utilizador é demasiado longo.",
     "note": "A palavra-passe não volta a ser mostrada. Ambas ficam guardadas apenas neste computador.",
     "done": "Conta criada.",
     "exists": "Já existe uma conta."
