@@ -120,11 +120,13 @@ export function bitrateChips(raw, autoText, presets = BITRATE_PRESETS_MBPS) {
  */
 export function bitrateNudge(raw, deltaSteps = 1, maxMbps = BITRATE_SLIDER_MAX_MBPS) {
   const step = Math.trunc(Number(deltaSteps) || 0)
-  const maxKbps = Math.max(0, Math.round(Number(maxMbps) || 0)) * 1000
+  const maxKbps = Math.max(0, Math.round((Number(maxMbps) || 0) * 1000))
   const current = bitrateKbps(raw)
   if (step === 0) return Math.min(maxKbps, current)
   if (current > maxKbps) return maxKbps
   const maxProgress = bitrateSliderProgress(maxKbps)
+  // At or past the last tick under the cap there is no step up: keep the value instead of pulling it back to that tick.
+  if (step > 0 && current >= bitrateFromProgress(maxProgress)) return Math.min(maxKbps, current)
   let pos = bitrateSliderProgress(current)
   if (step > 0 && bitrateFromProgress(pos) > current) pos -= 1
   else if (step < 0 && bitrateFromProgress(pos) < current) pos += 1
