@@ -193,8 +193,9 @@ export default {
     "mismatch": "兩次輸入的密碼不一致。",
     "match": "兩次密碼一致。",
     "rule": "至少 12 個字元。",
-    "length": "密碼需要 12 到 128 個字元。",
-    "usernameLength": "使用者名稱最長 128 個 UTF-8 位元組。",
+    "length": "密碼長度至少 12 個字元。",
+    "lengthMax": "密碼過長。",
+    "usernameLength": "使用者名稱過長。",
     "note": "密碼之後不會再顯示，賬號只儲存在這臺電腦上。",
     "done": "賬號已建立。",
     "exists": "已經有賬號了。"

@@ -193,8 +193,9 @@ export default {
     "mismatch": "Hasła nie są zgodne.",
     "match": "Hasła są zgodne.",
     "rule": "Co najmniej 12 znaków.",
-    "length": "Hasło musi mieć od 12 do 128 znaków.",
-    "usernameLength": "Nazwa użytkownika może mieć najwyżej 128 bajtów UTF-8.",
+    "length": "Hasło musi mieć co najmniej 12 znaków.",
+    "lengthMax": "Hasło jest zbyt długie.",
+    "usernameLength": "Nazwa użytkownika jest zbyt długa.",
     "note": "Hasło nie zostanie pokazane ponownie. Oba dane są przechowywane tylko na tym komputerze.",
     "done": "Konto zostało utworzone.",
     "exists": "Konto już istnieje."
