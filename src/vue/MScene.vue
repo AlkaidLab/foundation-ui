@@ -199,19 +199,26 @@ const regions = computed(() => {
 // over the rail, the list and the caption bar. A click on that scrim or Esc closes the modal on top, as the page's own scrim does; the shell is inert meanwhile (the focus stays in the modal).
 const modals = ref(new Set())
 const modalOpen = computed(() => modals.value.size > 0)
-const frameOf = (source) => [...document.querySelectorAll('iframe')].find((f) => f.contentWindow === source) || null
+const overlayEl = ref(null)
+const modalFrame = () => overlayEl.value?.querySelector('iframe')
 const frameRect = ref(null)
 // the scrim leaves the frame's own rectangle bare (the page dims that part with its own scrim); measured, not calculated: on a narrow window the product puts a bar above the frame
 const measure = (frame) => { const r = frame?.getBoundingClientRect(); frameRect.value = r && r.width && r.height ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null }
 let measured = null
+let measuredOrigin = ''
 const modalClip = computed(() => {
   const W = size.value.width || window.innerWidth, H = size.value.height || window.innerHeight, r = frameRect.value
   return r ? `path(evenodd, '${OUTER} M${r.l} ${r.t}H${r.r}V${r.b}H${r.l}Z')` : regions.value['--m-modal-clip']
 })
 function onModalMessage(event) {
   const d = event.data
-  const frame = d && d.type === MODAL_OPEN ? frameOf(event.source) : null
-  if (!frame || typeof d.id !== 'string') return
+  const frame = modalFrame()
+  if (!props.overlay || props.status || !frame?.src || !frame.contentWindow || event.source !== frame.contentWindow) return
+  let url
+  try { url = new URL(frame.src) } catch { return }
+  if (!/^https?:$/.test(url.protocol) || event.origin !== url.origin) return
+  if (d?.type !== MODAL_OPEN || typeof d.id !== 'string' || typeof d.open !== 'boolean') return
+  measuredOrigin = url.origin
   measured = frame
   measure(frame)
   tellFrame(event.source)
@@ -222,9 +229,9 @@ function tellFrame(target) {
   const r = frameRect.value
   if (!r || !target) return
   const W = size.value.width || window.innerWidth, H = size.value.height || window.innerHeight
-  target.postMessage({ type: MODAL_FRAME, dx: Math.round(W / 2 - (r.l + r.r) / 2), dy: Math.round(H / 2 - (r.t + r.b) / 2) }, '*')
+  target.postMessage({ type: MODAL_FRAME, dx: Math.round(W / 2 - (r.l + r.r) / 2), dy: Math.round(H / 2 - (r.t + r.b) / 2) }, measuredOrigin)
 }
-function closeFrameModal() { for (const f of document.querySelectorAll('iframe')) f.contentWindow?.postMessage({ type: MODAL_CLOSE }, '*') }
+function closeFrameModal() { measured?.contentWindow?.postMessage({ type: MODAL_CLOSE }, measuredOrigin) }
 // A modal open in the frame must not outlive the frame's page: when the person goes to a page of the shell (the frame is hidden) or the frame loads another page, the modals are closed
 // (every one that is open: the frame closes the one on top for each message) and the shell forgets them, so no scrim can be left behind with nothing to close it.
 function dropFrameModals() {
@@ -233,7 +240,8 @@ function dropFrameModals() {
   modals.value = modalsAfterFrameGone()
 }
 watch(() => props.overlay, (on) => { if (!on) dropFrameModals() })
-const onFrameLoad = (event) => { if (event.target instanceof HTMLIFrameElement && modals.value.size) modals.value = modalsAfterFrameGone() }
+watch(() => props.status, (offline) => { if (offline) dropFrameModals() })
+const onFrameLoad = (event) => { if (event.target === modalFrame() && modals.value.size) modals.value = modalsAfterFrameGone() }
 function onModalKey(event) { if (event.key === 'Escape' && modalOpen.value) { event.preventDefault(); event.stopPropagation(); closeFrameModal() } }
 const onModalResize = () => { if (modalOpen.value) { measure(measured); tellFrame(measured?.contentWindow) } }
 // The frame's rectangle follows the layout, and the layout follows the size the observer delivers after the window's resize event has run: told in that event alone, a centred dialog of the page moves by
@@ -333,7 +341,7 @@ const allShortcuts = computed(() => [
     </section>
     <div v-if="chip && $slots['back-chip']" class="m-scene__backchip"><slot name="back-chip" /></div>
     <div ref="fabHost" class="m-scene__fabs" :class="{ 'is-away': hidden(1) || overlay, 'is-tight': size.width < 480 }" :style="{ '--m-fab-lift': `${fabLiftPx}px` }" />
-    <div v-if="$slots.overlay" class="m-scene__overlay" :class="{ 'is-active': overlay }" :inert="overlay ? undefined : ''"><slot name="overlay" /></div>
+    <div v-if="$slots.overlay" ref="overlayEl" class="m-scene__overlay" :class="{ 'is-active': overlay }" :inert="overlay ? undefined : ''"><slot name="overlay" /></div>
     <div
       v-if="!single && !focus"
       class="m-scene__handle"
