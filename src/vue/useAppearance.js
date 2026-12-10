@@ -1,4 +1,4 @@
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { DEFAULTS, IMAGE_KEY, LEGACY_DESKTOP_THEME_KEY, STORAGE_KEY, legacyDesktopLook, normalize } from '../appearance/appearance.js'
 import { applyAppearance, fileToDataUrl, pictureSeeds, setFrostScope } from '../appearance/apply.js'
 import { reducedMotion } from '../appearance/motion.js'
@@ -8,12 +8,15 @@ import { installTouchPress } from '../a11y/touchPress.js'
 // One appearance for the window, shared by every page, sheet and the guide. The product registers how light/dark is applied
 // (`registerModeHandler`) because each product already owns its theme switch.
 const state = reactive(normalize(null))
+const CUSTOM_COLOURS_KEY = 'foundation-ui.panel-custom-colours'
 const status = ref('solid')
 const wallpaperSeeds = ref([]) // up to four seeds of the wallpaper, once it was read
 const hasFile = ref(false)
 let file = ''
 let modeHandler = null
 let started = false
+const advancedColours = ref(false)
+const appliedCustomColours = computed(() => advancedColours.value ? state.customColours : undefined)
 
 // the old desktop's corner and text size come over once: while the stored record has no 界面 of its own
 const legacy = () => { try { return legacyDesktopLook(JSON.parse(localStorage.getItem(LEGACY_DESKTOP_THEME_KEY) || 'null')) } catch { return {} } }
@@ -26,7 +29,14 @@ const read = () => {
 // The mark every motion rule reads, set as soon as the library is loaded (applyAppearance sets it again from the state): without it a window whose system turns animations off
 // would run its first frames, the page entering among them, as reduced motion before the appearance was applied.
 if (typeof document !== 'undefined' && document.documentElement && !document.documentElement.dataset.motion) document.documentElement.dataset.motion = read().motion
-const write = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state })) } catch { /* storage unavailable */ } }
+function write() {
+  const { customColours, ...appearance } = state
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appearance)) } catch { /* storage unavailable */ }
+}
+
+function writeCustomColours() {
+  try { localStorage.setItem(CUSTOM_COLOURS_KEY, JSON.stringify(state.customColours)) } catch { /* storage unavailable */ }
+}
 
 /** Resolves after the next frame was painted (a window that paints no frames, a hidden one: after 120 ms). */
 const afterPaint = () => new Promise((resolve) => {
@@ -35,14 +45,14 @@ const afterPaint = () => new Promise((resolve) => {
 })
 
 // What changes only colours (the picture, its frost and the layers stay)
-const COLOUR_KEYS = new Set(['mode', 'color', 'preset', 'custom', 'dark', 'colorStyle', 'seedIndex'])
+const COLOUR_KEYS = new Set(['mode', 'color', 'preset', 'custom', 'dark', 'colorStyle', 'seedIndex', 'customColours'])
 const changesColoursOnly = (patch) => Object.keys(patch).length > 0 && Object.keys(patch).every((key) => COLOUR_KEYS.has(key))
 const fadesThePicture = () => typeof document.startViewTransition === 'function' && !reducedMotion() && !(() => { try { return localStorage.getItem('foundation-ui.theme-fade') === 'off' } catch { return false } })()
 const holdColourTransitions = (on) => document.documentElement.classList.toggle('m-theme-fade', on)
 
 async function apply() {
   status.value = 'loading'
-  status.value = await applyAppearance(document.documentElement, { ...state }, { file }) === 'superseded' ? status.value : document.documentElement.dataset.wallpaper
+  status.value = await applyAppearance(document.documentElement, { ...state, customColours: appliedCustomColours.value }, { file }) === 'superseded' ? status.value : document.documentElement.dataset.wallpaper
   const seeds = pictureSeeds()
   if (seeds.join() !== wallpaperSeeds.value.join()) wallpaperSeeds.value = [...seeds]
 }
@@ -51,22 +61,40 @@ export function registerModeHandler(fn) { modeHandler = fn; if (started && fn) f
 
 export function useAppearance() {
   return {
-    state, status, hasFile, wallpaperSeeds,
+    state, status, hasFile, wallpaperSeeds, appliedCustomColours,
     /** Applies the stored appearance once at start; safe to call again. */
-    async init() {
+    async init({ allowAdvancedColours = false } = {}) {
       if (started) return
       started = true
+      advancedColours.value = allowAdvancedColours
       installModality()
       installTouchPress()
-      Object.assign(state, read())
+      const appearance = read()
+      if (advancedColours.value) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(CUSTOM_COLOURS_KEY) || 'null')
+          appearance.customColours = normalize({ customColours: saved }).customColours
+        } catch { /* storage unavailable or invalid */ }
+      }
+      Object.assign(state, appearance)
       try { file = localStorage.getItem(IMAGE_KEY) || ''; hasFile.value = !!file } catch { file = '' }
       modeHandler?.(state.mode)
       await apply()
     },
-    async set(patch) {
+    async set(patch, { transition = true } = {}) {
       const before = state.mode
-      Object.assign(state, normalize({ ...state, ...patch }))
-      write()
+      const hasCustomColours = Object.hasOwn(patch, 'customColours')
+      const next = normalize({ ...state, ...patch })
+      if (!hasCustomColours) {
+        next.customColours = state.customColours
+      }
+      Object.assign(state, next)
+      if (hasCustomColours && advancedColours.value) {
+        writeCustomColours()
+      }
+      if (Object.keys(patch).some((key) => key !== 'customColours')) {
+        write()
+      }
       // The click paints first (the chosen button shows its state); light or dark and the new colours follow, each in a task of its own. Changing the
       // theme makes the whole tree recalculate its style (30 ms for 600 elements on the Skyward panel): done in the click's task, together with the
       // work of apply(), it was one long task of 55 to 65 ms and the next paint waited for all of it.
@@ -78,7 +106,7 @@ export function useAppearance() {
       if (changesColoursOnly(patch)) {
         holdColourTransitions(true)
         try {
-          if (fadesThePicture()) {
+          if (transition && fadesThePicture()) {
             // a view transition the browser skips (the window is hidden, another one started) rejects its promises with "Transition was aborted": that is not an error of ours, and the colours still have to change
             let applied = false
             const transition = document.startViewTransition(async () => { applied = true; if (state.mode !== before) modeHandler?.(state.mode); await apply() })
@@ -114,7 +142,15 @@ export function useAppearance() {
       await this.set({ background: 'wallpaper', source: 'file' })
       return true
     },
-    async reset() { Object.assign(state, normalize(null)); write(); await apply(); modeHandler?.(state.mode) },
+    async reset() {
+      Object.assign(state, normalize(null))
+      write()
+      if (advancedColours.value) {
+        writeCustomColours()
+      }
+      await apply()
+      modeHandler?.(state.mode)
+    },
     DEFAULTS,
   }
 }

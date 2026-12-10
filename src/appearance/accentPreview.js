@@ -15,15 +15,28 @@ export function createAccentPreview() {
     sheet.textContent = css
   }
 
-  function clear() {
+  function stop() {
     clearTimeout(timer)
     timer = 0
     pending = null
     busy = false
     worker?.terminate()
     worker = null
+  }
+
+  function clear() {
+    stop()
     sheet?.remove()
     sheet = null
+  }
+
+  // Keep the painted colour until the saved stylesheet takes over. Blur or
+  // a new picker session only clears its own preview sheet.
+  function finish() {
+    stop()
+    const painted = sheet
+    sheet = null
+    return () => painted?.remove()
   }
 
   function submit() {
@@ -67,5 +80,5 @@ export function createAccentPreview() {
     if (!busy && !timer) submit()
   }
 
-  return { update, clear }
+  return { update, clear, finish }
 }

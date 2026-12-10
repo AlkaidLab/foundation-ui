@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { schemeColors, applyTheme, themeCss, COLOR_STYLES, DEFAULT_STYLE, DEFAULT_VARIANTS } from '../src/tokens/theme.js'
+import { appearanceTexts } from '../src/vue/appearanceTexts.js'
+import { LOCALE_CODES } from '../src/locale/texts/resolve.js'
 import { muddyRoles, hctOf } from '../src/tokens/muddy.js'
 import { DEFAULTS, PRESET_SEEDS, WALLPAPER_SEEDS, normalize, seedFor } from '../src/appearance/appearance.js'
 import { seedsOf } from '../src/appearance/pictureSeeds.js'
@@ -21,6 +23,37 @@ test('custom colours preserve their primary RGB and readable label in every styl
     }
     assert.equal(roles.primary, hex)
     assert.ok(ratio(roles.primary, roles.onPrimary) >= 4.5)
+  }
+})
+
+test('manual colours override only their own role and a black page takes priority', () => {
+  const options = { dark: true, exactPrimary: true }
+  const saved = normalize({ customColours: { secondary: '#FF00AA', page: '#121e30', card: '#ffffff', unknown: '#aabbcc' } }).customColours
+  assert.deepEqual(normalize({ customColours: { page: 'red' } }).customColours, {})
+  assert.deepEqual(saved, { secondary: '#ff00aa', page: '#121e30', card: '#ffffff' })
+  for (const seed of ['#8380ff', '#f58303']) {
+    const manual = schemeColors(seed, { ...options, customColours: saved })
+    assert.equal(manual.primary, seed)
+    assert.equal(manual.secondary, saved.secondary)
+    assert.equal(manual.surface, saved.page)
+    assert.ok(ratio(manual.surfaceContainerHigh, manual.onSurface) >= 6)
+    assert.ok(ratio(manual.secondary, manual.onSecondary) >= 4.5)
+    const black = { ...options, black: true }
+    assert.equal(schemeColors(seed, { ...black, customColours: saved }).surface, schemeColors(seed, black).surface)
+    assert.notEqual(schemeColors(seed, options).secondary, saved.secondary)
+  }
+  const light = schemeColors('#4a9eff', { customColours: { page: '#000000', card: '#121212' } })
+  assert.ok(ratio(light.surfaceContainer, light.onSurface) >= 6)
+  assert.ok(ratio(light.surfaceBright, light.onSurface) >= 6)
+})
+
+test('every supported locale provides the advanced colour controls and hints', () => {
+  for (const locale of LOCALE_CODES) {
+    const labels = appearanceTexts(locale)
+    for (const key of ['advancedColours', 'secondaryColour', 'pageColour', 'cardColour', 'automaticColours', 'customColourCount', 'resetColour', 'resetAllColours', 'advancedColoursHint', 'blackPageHint']) {
+      assert.ok(labels[key], locale + ': ' + key)
+      if (!locale.startsWith('en')) assert.notEqual(labels[key], appearanceTexts('en')[key], locale + ': ' + key)
+    }
   }
 })
 

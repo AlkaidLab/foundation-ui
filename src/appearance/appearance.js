@@ -54,6 +54,7 @@ export const DEFAULTS = Object.freeze({ cardCorner: 28, textSize: 14, listStyle:
 const oneOf = (v, list, d) => (list.includes(v) ? v : d)
 const clamp = (v, lo, hi, d) => (Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Number(v))) : d)
 const HEX = /^#[0-9a-f]{6}$/i
+export const CUSTOM_COLOUR_KEYS = Object.freeze(['secondary', 'page', 'card'])
 /** Only https images (or a data URL of the person's own file) are ever used; anything else is ignored. */
 export const safeImageUrl = (u) => (typeof u === 'string' && u.length < 2_500_000 && (/^https:\/\/[^\s"'()]+$/i.test(u) || /^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+/=]+$/i.test(u)) ? u : '')
 
@@ -68,6 +69,10 @@ export function normalize(raw) {
     color: oneOf(r.color, ['wallpaper', 'preset', 'custom'], DEFAULTS.color),
     preset: PRESET_SEEDS.some((p) => p.id === r.preset) ? r.preset : DEFAULTS.preset,
     custom: HEX.test(r.custom) ? r.custom : DEFAULTS.custom,
+    customColours: Object.fromEntries(CUSTOM_COLOUR_KEYS.flatMap((key) => {
+      const value = r.customColours?.[key]
+      return typeof value === 'string' && HEX.test(value) ? [[key, value.toLowerCase()]] : []
+    })),
     mode: oneOf(r.mode, ['system', 'light', 'dark'], DEFAULTS.mode),
     // 动画: full motion (the default: a machine that turns system animations off, a virtual machine or a remote session, must not silence the panel), reduced, or follow the system.
     // A record written before this rule (no motionRule) that says 'system' only kept the old default, so it reads as full; from rule 2 on 'system' is a choice made on purpose.
@@ -166,10 +171,10 @@ export function scrimFor({ stats: raw, surface, onSurface, card = surface, cardA
 }
 
 /** The scrim of both schemes for a seed and picture stats: { light, dark }. */
-export function scrimsFor(seeds, stats, dim, blur = 0, { black = false, style = DEFAULT_STYLE, exactPrimary = false } = {}) {
+export function scrimsFor(seeds, stats, dim, blur = 0, { black = false, style = DEFAULT_STYLE, exactPrimary = false, customColours } = {}) {
   const out = {}
   for (const mode of ['light', 'dark']) {
-    const c = realSchemeColors(seeds[mode], { dark: mode === 'dark', variant: mode === 'light' ? 'vibrant' : 'tonalSpot', black, style, exactPrimary })
+    const c = realSchemeColors(seeds[mode], { dark: mode === 'dark', variant: mode === 'light' ? 'vibrant' : 'tonalSpot', black, style, exactPrimary, customColours })
     const pageSolid = hexRgb(mode === 'dark' ? c.surface : c.surfaceContainer)
     out[mode] = scrimFor({ stats, surface: pageSolid, onSurface: hexRgb(c.onSurface), card: hexRgb(mode === 'dark' ? c.surfaceContainerHigh : c.surfaceBright), dim, blur })
   }

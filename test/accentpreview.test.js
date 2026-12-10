@@ -50,7 +50,11 @@ test('slow palette calculations coalesce drag input and a dismissed picker ignor
   worker.reply('reopened palette')
   assert.equal(sheets[0].textContent, 'reopened palette')
   preview.update({ light: '#000000' })
-  preview.clear()
+  const release = preview.finish()
+  preview.clear() // The native picker can blur after dispatching its final change.
+  assert.equal(sheets[0].textContent, 'reopened palette')
+  release()
+  assert.equal(sheets.length, 0)
   t.mock.timers.tick(500)
   assert.equal(requests.length, 3)
 })

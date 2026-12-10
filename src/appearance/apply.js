@@ -213,16 +213,16 @@ function watchInput() {
   for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(type, mark, { capture: true, passive: true })
 }
 function warmNextThemes(s, black) {
-  const key = JSON.stringify([s.color, s.preset, s.custom, s.dark, black, s.colorStyle, s.seedIndex])
+  const key = JSON.stringify([s.color, s.preset, s.custom, s.dark, black, s.colorStyle, s.seedIndex, s.customColours])
   if (warmedFor === key || typeof setTimeout !== 'function') return
   try { if (localStorage.getItem('foundation-ui.theme-warm') === 'off') return } catch { /* storage unavailable */ }
   warmedFor = key
   const generation = ++warmGeneration
   // one scheme of one theme per job (about 20 ms), and only while nobody is using the window
   const jobs = []
-  if (lastPic) jobs.push(() => warmTheme({ ...lastPic.seeds, black: !black, style: s.colorStyle, exactPrimary: s.color === 'custom' }, 'dark'))
+  if (lastPic) jobs.push(() => warmTheme({ ...lastPic.seeds, black: !black, style: s.colorStyle, exactPrimary: s.color === 'custom', customColours: s.customColours }, 'dark'))
   for (const p of PRESET_SEEDS || []) {
-    const theme = () => ({ ...seedFor({ ...s, color: 'preset', preset: p.id }, null), black, style: s.colorStyle })
+    const theme = () => ({ ...seedFor({ ...s, color: 'preset', preset: p.id }, null), black, style: s.colorStyle, customColours: s.customColours })
     jobs.push(() => warmTheme(theme(), 'light'), () => warmTheme(theme(), 'dark'))
   }
   const inputPending = () => { try { return !!navigator.scheduling?.isInputPending?.() } catch { return false } }
@@ -265,11 +265,11 @@ function afterPaint(fn) {
 
 // The scrims are colour-science (HCT) work, about 13 ms; going between the overview and another page asks for the same two answers again and again.
 const scrimMemo = new Map()
-function cachedScrims(seeds, stats, dim, blur, black, style, exactPrimary) {
-  const key = JSON.stringify([seeds, stats, dim, blur, black, style, exactPrimary])
+function cachedScrims(seeds, stats, dim, blur, black, style, exactPrimary, customColours) {
+  const key = JSON.stringify([seeds, stats, dim, blur, black, style, exactPrimary, customColours])
   let value = scrimMemo.get(key)
   if (!value) {
-    value = scrimsFor(seeds, stats, dim, blur, { black, style, exactPrimary })
+    value = scrimsFor(seeds, stats, dim, blur, { black, style, exactPrimary, customColours })
     if (scrimMemo.size >= 16) scrimMemo.delete(scrimMemo.keys().next().value)
     scrimMemo.set(key, value)
   }
@@ -280,7 +280,7 @@ function cachedScrims(seeds, stats, dim, blur, black, style, exactPrimary) {
 function applyFrost(root) {
   if (!lastState || !lastPic) return null
   const frost = frostFor(lastState, scope)
-  const scrims = cachedScrims(lastPic.seeds, lastPic.stats, frost.dim, frost.blur, lastState.dark === 'black', lastState.colorStyle, lastState.color === 'custom')
+  const scrims = cachedScrims(lastPic.seeds, lastPic.stats, frost.dim, frost.blur, lastState.dark === 'black', lastState.colorStyle, lastState.color === 'custom', lastState.customColours)
   root.dataset.dark = lastState.dark === 'black' ? 'black' : 'tinted'
   root.style.setProperty('--m-scrim-light', String(scrims.light.alpha)); root.style.setProperty('--m-scrim-dark', String(scrims.dark.alpha))
   root.style.setProperty('--m-wp-blur', `${frost.blur}px`)
@@ -330,7 +330,7 @@ export async function applyAppearance(root, s, { file = '', timeout = 8000 } = {
   const solid = (state) => {
     theming()
     root.classList.remove('m-has-wallpaper'); root.style.removeProperty('--m-wallpaper')
-    applyTheme(root, { ...seedFor(s, null), black: s.dark === 'black', style: s.colorStyle, exactPrimary: s.color === 'custom' })
+    applyTheme(root, { ...seedFor(s, null), black: s.dark === 'black', style: s.colorStyle, exactPrimary: s.color === 'custom', customColours: s.customColours })
     root.dataset.dark = s.dark === 'black' ? 'black' : 'tinted'
     root.dataset.wallpaper = state
     persistBoot(root, s, null)
@@ -356,7 +356,7 @@ export async function applyAppearance(root, s, { file = '', timeout = 8000 } = {
     const next = { css, url: pic.gradient ? '' : url, picture, readable: !!pic.readable && !pic.gradient, gradient: !!pic.gradient }
     if (!shown || shown.css !== css) await showLayer(next); else { shown = next; if (shownBlur !== currentBlur()) await relayout({ fade: 160 }) }
     if (mine !== seq) return 'superseded'
-    applyTheme(root, { ...seeds, black: s.dark === 'black', style: s.colorStyle, exactPrimary: s.color === 'custom' })
+    applyTheme(root, { ...seeds, black: s.dark === 'black', style: s.colorStyle, exactPrimary: s.color === 'custom', customColours: s.customColours })
     warmNextThemes(s, s.dark === 'black')
     root.dataset.wallpaper = tonal ? 'solid' : 'wallpaper'
     root.dataset.wallpaperId = picture ? picture.id : tonal ? 'tonal' : s.source
