@@ -208,7 +208,7 @@ const applyUrl = () => ap.set({ background: 'wallpaper', source: 'url', url: url
       <div class="m-ap__colours" role="radiogroup" :aria-label="T.basicColours">
         <button v-for="p in PRESET_SEEDS" :key="p.id" type="button" role="radio" class="m-ap__swatch" :class="{ 'has-ring': ringed(p.hex) }" :style="{ '--sw': p.hex }" :aria-checked="s.color === 'preset' && s.preset === p.id" :aria-label="p.id" :title="p.id" @click="ap.set({ color: 'preset', preset: p.id })"><MIcon name="check" /></button>
         <button type="button" role="radio" class="m-ap__swatch" :class="{ 'has-ring': ringed(s.custom) }"
-          :style="{ '--sw': s.custom }" :aria-checked="s.color === 'custom'" :aria-label="customLabel" :title="customLabel" @click="selectCustom(s.custom)">
+          :style="{ '--sw': s.custom, color: 'var(--md-sys-color-on-primary)' }" :aria-checked="s.color === 'custom'" :aria-label="customLabel" :title="customLabel" @click="selectCustom(s.custom)">
           <MIcon name="check" />
         </button>
         <label class="m-ap__swatch m-ap__swatch--custom has-ring" :title="T.custom" :data-tip="T.custom">
