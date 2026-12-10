@@ -54,14 +54,17 @@ test('isChanged compares as text and treats the unset key as the default', () =>
 })
 
 test('NVENC defaults match the host defaults and are not reported as changed', () => {
-  assert.equal(SETTING_META.nvenc_preset.def, 4)
+  assert.equal(SETTING_META.nvenc_preset.def, 1)
+  assert.equal(SETTING_META.nvenc_frame_budget_guard.def, false)
   assert.equal(SETTING_META.nvenc_spatial_aq.def, true)
 
   assert.equal(isChanged('nvenc_preset', undefined), false)
-  assert.equal(isChanged('nvenc_preset', 4), false)
-  assert.equal(isChanged('nvenc_preset', '4'), false)
-  assert.equal(isChanged('nvenc_preset', 1), true)
-  assert.equal(isChanged('nvenc_preset', '1'), true)
+  assert.equal(isChanged('nvenc_preset', 1), false)
+  assert.equal(isChanged('nvenc_preset', '1'), false)
+  assert.equal(isChanged('nvenc_preset', 4), true)
+  assert.equal(isChanged('nvenc_preset', '4'), true)
+  assert.equal(isChanged('nvenc_frame_budget_guard', 'disabled'), false)
+  assert.equal(isChanged('nvenc_frame_budget_guard', 'enabled'), true)
 
   assert.equal(isChanged('nvenc_spatial_aq', undefined), false)
   assert.equal(isChanged('nvenc_spatial_aq', true), false)
