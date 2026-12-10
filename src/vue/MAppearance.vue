@@ -9,6 +9,7 @@ import MSliderItem from './MSliderItem.vue'
 import MSwitchItem from './MSwitchItem.vue'
 import { CLOCK_FACES, COLOR_STYLES, LOOK_LIMITS, PRESET_SEEDS, clockSizesOffered, contrastRatio, effectiveClockSize, hexRgb, seedFor } from '../appearance/appearance.js'
 import { DEFAULT_VARIANTS, schemeColors } from '../tokens/theme.js'
+import { createAccentPreview } from '../appearance/accentPreview.js'
 import { WALLPAPERS, autoPictures, wallpaperIds } from '../appearance/wallpaper.js'
 import { useAppearance } from './useAppearance.js'
 import { afterFirstPaint } from './afterFirstPaint.js'
@@ -28,7 +29,18 @@ const props = defineProps({ locale: { type: String, default: 'en' }, compact: { 
 const ap = useAppearance()
 const T = computed(() => appearanceTexts(props.locale))
 const s = ap.state
+const accentPreview = createAccentPreview()
+function previewAccent(input) {
+  const hex = input.value
+  if (hex === seed.value.toLowerCase()) {
+    accentPreview.clear()
+    return
+  }
+  accentPreview.update({ light: hex, dark: hex, black: s.dark === 'black', style: s.colorStyle, exactPrimary: true })
+}
+onBeforeUnmount(accentPreview.clear)
 function selectCustom(hex) {
+  accentPreview.clear()
   if (s.color !== 'custom' || s.custom.toLowerCase() !== hex.toLowerCase()) {
     void ap.set({ color: 'custom', custom: hex })
   }
@@ -213,10 +225,10 @@ const applyUrl = () => ap.set({ background: 'wallpaper', source: 'url', url: url
         </button>
         <label class="m-ap__swatch m-ap__swatch--custom has-ring" :title="T.custom" :data-tip="T.custom">
           <MIcon name="colorize" />
-          <input type="color" :value="seed" :aria-label="T.custom" @change="selectCustom($event.target.value)">
+          <input type="color" :value="seed" :aria-label="T.custom" @input="previewAccent($event.target)" @change="selectCustom($event.target.value)" @blur="accentPreview.clear">
         </label>
       </div>
-      <p class="m-ap__note">{{ s.color === 'wallpaper' ? T.fromWallpaper : s.color === 'preset' ? T.preset : T.custom }}</p>
+      <p class="m-ap__note">{{ T.accentHint }}</p>
     </section>
 
     <section v-if="on('theme') || on('frost')" class="m-ap__row" :style="ord(2)">

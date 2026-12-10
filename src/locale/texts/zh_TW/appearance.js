@@ -1,4 +1,6 @@
 export default {
+  "colour": "強調色",
+  "accentHint": "設定按鈕與選取項目的主色，輔助色會依配色風格自動搭配。若要使用深色背景，請在「明暗」中選擇深色。",
   "look": "介面",
   "cardCorner": "卡片圓角",
   "listStyle": "列表欄",

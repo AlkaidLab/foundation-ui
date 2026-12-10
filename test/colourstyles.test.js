@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { schemeColors, applyTheme, COLOR_STYLES, DEFAULT_STYLE, DEFAULT_VARIANTS } from '../src/tokens/theme.js'
+import { schemeColors, applyTheme, themeCss, COLOR_STYLES, DEFAULT_STYLE, DEFAULT_VARIANTS } from '../src/tokens/theme.js'
 import { muddyRoles, hctOf } from '../src/tokens/muddy.js'
 import { DEFAULTS, PRESET_SEEDS, WALLPAPER_SEEDS, normalize, seedFor } from '../src/appearance/appearance.js'
 import { seedsOf } from '../src/appearance/pictureSeeds.js'
@@ -86,6 +86,19 @@ test('the style is part of the theme: the sheets differ, and the picker offers e
   for (const style of COLOR_STYLES) assert.match(docs[`css-${style}`], /--md-sys-color-hero-surface: #[0-9a-f]{6}/); for (const style of COLOR_STYLES) assert.match(docs[`css-${style}`], /--md-sys-color-track: #[0-9a-f]{6}/)
 })
 
+test('a custom preview matches the committed palette and leaves the active sheet intact', () => {
+  const saved = {}
+  const root = { ownerDocument: { getElementById: () => saved } }
+  applyTheme(root, { light: '#335577', dark: '#448899' })
+  const original = saved.textContent
+  const custom = { light: '#ff0088', dark: '#ff0088', style: 'quiet', black: true, exactPrimary: true }
+  const preview = themeCss(custom)
+  assert.equal(saved.textContent, original)
+  assert.notEqual(preview, original)
+  applyTheme(root, custom)
+  assert.equal(saved.textContent, preview)
+})
+
 test('the appearance keeps the style and the wallpaper seed per interface, with defaults and limits', () => {
   assert.equal(normalize(null).colorStyle, 'bright'); assert.equal(normalize({ colorStyle: 'quiet' }).colorStyle, 'quiet'); assert.equal(normalize({ colorStyle: 'x' }).colorStyle, 'bright')
   assert.equal(normalize({ seedIndex: 9 }).seedIndex, WALLPAPER_SEEDS - 1); assert.equal(normalize({ seedIndex: -3 }).seedIndex, 0); assert.equal(normalize({ seedIndex: 2 }).seedIndex, 2)
@@ -122,7 +135,8 @@ test('the colour section opens the native picker directly, commits on change and
   const css = fs.readFileSync(new URL('../src/css/colourstyle.css', import.meta.url), 'utf8')
   assert.match(vue, /m-ap__swatch--custom has-ring/)
   assert.match(vue, /<input type="color" :value="seed"[^>]*@change="selectCustom\(\$event.target.value\)"/)
-  assert.doesNotMatch(vue, /openColorDialog|<input type="color"[^>]*@input=/)
+  assert.match(vue, /@input="previewAccent\(\$event.target\)"/)
+  assert.doesNotMatch(vue, /openColorDialog|@input="selectCustom/)
   assert.match(vue, /@click="selectCustom\(s.custom\)"/)
   assert.match(vue, /:title="T\.custom" :data-tip="T\.custom"/)
   assert.match(vue, /const ringed = \(hex\) =>[^\n]*contrastRatio\(hexRgb\(hex\), hexRgb\(cardHex\.value\)\) < 1\.6/)
