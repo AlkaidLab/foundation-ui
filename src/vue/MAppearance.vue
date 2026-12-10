@@ -8,7 +8,8 @@ import MSlider from './MSlider.vue'
 import MSliderItem from './MSliderItem.vue'
 import MSwitchItem from './MSwitchItem.vue'
 import { CLOCK_FACES, COLOR_STYLES, LOOK_LIMITS, PRESET_SEEDS, clockSizesOffered, contrastRatio, effectiveClockSize, hexRgb, seedFor } from '../appearance/appearance.js'
-import { DEFAULT_VARIANTS, schemeColors, setThemeSheet } from '../tokens/theme.js'
+import { DEFAULT_VARIANTS, schemeColors } from '../tokens/theme.js'
+import { createAccentPreview } from '../appearance/accentPreview.js'
 import { WALLPAPERS, autoPictures, wallpaperIds } from '../appearance/wallpaper.js'
 import { useAppearance } from './useAppearance.js'
 import { afterFirstPaint } from './afterFirstPaint.js'
@@ -28,32 +29,18 @@ const props = defineProps({ locale: { type: String, default: 'en' }, compact: { 
 const ap = useAppearance()
 const T = computed(() => appearanceTexts(props.locale))
 const s = ap.state
-// Keep the saved palette in place underneath a temporary sheet. Dragging never
-// writes settings or the boot cache, or reloads the wallpaper.
-let accentSheet = null
-let accentTimer = 0
-function clearAccentPreview() {
-  clearTimeout(accentTimer)
-  accentTimer = 0
-  accentSheet?.remove()
-  accentSheet = null
-}
+const accentPreview = createAccentPreview()
 function previewAccent(input) {
-  if (input.value === seed.value.toLowerCase()) {
-    clearAccentPreview()
+  const hex = input.value
+  if (hex === seed.value.toLowerCase()) {
+    accentPreview.clear()
     return
   }
-  if (accentTimer) return
-  accentTimer = setTimeout(() => {
-    accentTimer = 0
-    const hex = input.value
-    accentSheet ??= document.head.appendChild(document.createElement('style'))
-    setThemeSheet(accentSheet, { light: hex, dark: hex, black: s.dark === 'black', style: s.colorStyle, exactPrimary: true })
-  }, 75)
+  accentPreview.update({ light: hex, dark: hex, black: s.dark === 'black', style: s.colorStyle, exactPrimary: true })
 }
-onBeforeUnmount(clearAccentPreview)
+onBeforeUnmount(accentPreview.clear)
 function selectCustom(hex) {
-  clearAccentPreview()
+  accentPreview.clear()
   if (s.color !== 'custom' || s.custom.toLowerCase() !== hex.toLowerCase()) {
     void ap.set({ color: 'custom', custom: hex })
   }
@@ -238,7 +225,7 @@ const applyUrl = () => ap.set({ background: 'wallpaper', source: 'url', url: url
         </button>
         <label class="m-ap__swatch m-ap__swatch--custom has-ring" :title="T.custom" :data-tip="T.custom">
           <MIcon name="colorize" />
-          <input type="color" :value="seed" :aria-label="T.custom" @input="previewAccent($event.target)" @change="selectCustom($event.target.value)" @blur="clearAccentPreview">
+          <input type="color" :value="seed" :aria-label="T.custom" @input="previewAccent($event.target)" @change="selectCustom($event.target.value)" @blur="accentPreview.clear">
         </label>
       </div>
       <p class="m-ap__note">{{ T.accentHint }}</p>

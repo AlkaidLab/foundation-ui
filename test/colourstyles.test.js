@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { schemeColors, applyTheme, setThemeSheet, COLOR_STYLES, DEFAULT_STYLE, DEFAULT_VARIANTS } from '../src/tokens/theme.js'
+import { schemeColors, applyTheme, themeCss, COLOR_STYLES, DEFAULT_STYLE, DEFAULT_VARIANTS } from '../src/tokens/theme.js'
 import { muddyRoles, hctOf } from '../src/tokens/muddy.js'
 import { DEFAULTS, PRESET_SEEDS, WALLPAPER_SEEDS, normalize, seedFor } from '../src/appearance/appearance.js'
 import { seedsOf } from '../src/appearance/pictureSeeds.js'
@@ -91,13 +91,12 @@ test('a custom preview matches the committed palette and leaves the active sheet
   const root = { ownerDocument: { getElementById: () => saved } }
   applyTheme(root, { light: '#335577', dark: '#448899' })
   const original = saved.textContent
-  const preview = {}
   const custom = { light: '#ff0088', dark: '#ff0088', style: 'quiet', black: true, exactPrimary: true }
-  setThemeSheet(preview, custom)
+  const preview = themeCss(custom)
   assert.equal(saved.textContent, original)
-  assert.notEqual(preview.textContent, original)
+  assert.notEqual(preview, original)
   applyTheme(root, custom)
-  assert.equal(saved.textContent, preview.textContent)
+  assert.equal(saved.textContent, preview)
 })
 
 test('the appearance keeps the style and the wallpaper seed per interface, with defaults and limits', () => {

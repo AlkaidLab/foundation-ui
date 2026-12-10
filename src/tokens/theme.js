@@ -307,15 +307,15 @@ export function applyTheme(target, theme = {}) {
     sheet.id = id
     target.ownerDocument.head.appendChild(sheet)
   }
-  setThemeSheet(sheet, theme)
+  const text = themeCss(theme)
+  if (sheet.textContent !== text) sheet.textContent = text
 }
 
-/** Paint a palette into a caller-owned sheet, including temporary colour previews. */
-export function setThemeSheet(sheet, theme) {
+/** Generate the committed palette or a temporary preview without touching the DOM. */
+export function themeCss(theme) {
   const sheets = sheetOptions(theme)
-  const text = `:root, [data-bs-theme='light'], [data-theme='light'] {\n${sheetFor(...sheets.light)}\n}\n` +
+  return `:root, [data-bs-theme='light'], [data-theme='light'] {\n${sheetFor(...sheets.light)}\n}\n` +
     `[data-bs-theme='dark'], [data-theme='dark'] {\n${sheetFor(...sheets.dark)}\n}\n`
-  if (sheet.textContent !== text) sheet.textContent = text
 }
 
 /** Seed colour of an image (Material You "dynamic colour from wallpaper"). */
