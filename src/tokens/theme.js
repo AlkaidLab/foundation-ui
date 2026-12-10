@@ -307,6 +307,11 @@ export function applyTheme(target, theme = {}) {
     sheet.id = id
     target.ownerDocument.head.appendChild(sheet)
   }
+  setThemeSheet(sheet, theme)
+}
+
+/** Paint a palette into a caller-owned sheet, including temporary colour previews. */
+export function setThemeSheet(sheet, theme) {
   const sheets = sheetOptions(theme)
   const text = `:root, [data-bs-theme='light'], [data-theme='light'] {\n${sheetFor(...sheets.light)}\n}\n` +
     `[data-bs-theme='dark'], [data-theme='dark'] {\n${sheetFor(...sheets.dark)}\n}\n`
