@@ -116,12 +116,14 @@ test('the wallpaper pipeline passes the list of seeds on (readPicture keeps seed
   assert.match(apply, /export const pictureSeeds = \(\) => pictureSeedList/)
 })
 
-test('the colour section: 自定义 is an action (neutral swatch, eyedropper, tooltip) until a colour is chosen, and a swatch hardly told from its card gets a ring', async () => {
+test('the colour section opens the native picker directly, commits on change and can reselect the saved custom colour', async () => {
   const fs = await import('node:fs')
   const vue = fs.readFileSync(new URL('../src/vue/MAppearance.vue', import.meta.url), 'utf8')
   const css = fs.readFileSync(new URL('../src/css/colourstyle.css', import.meta.url), 'utf8')
   assert.match(vue, /m-ap__swatch--custom has-ring/)
-  assert.match(vue, /'--sw': s\.color === 'custom' \? s\.custom : 'var\(--md-sys-color-surface-container-highest\)'/)
+  assert.match(vue, /<input type="color" :value="seed"[^>]*@change="selectCustom\(\$event.target.value\)"/)
+  assert.doesNotMatch(vue, /openColorDialog|<input type="color"[^>]*@input=/)
+  assert.match(vue, /@click="selectCustom\(s.custom\)"/)
   assert.match(vue, /:title="T\.custom" :data-tip="T\.custom"/)
   assert.match(vue, /const ringed = \(hex\) =>[^\n]*contrastRatio\(hexRgb\(hex\), hexRgb\(cardHex\.value\)\) < 1\.6/)
   assert.match(vue, /m-ap__swatch--seed" :class="\{ 'has-ring': ringed\(hex\) \}"/)

@@ -20,9 +20,12 @@
 .m-ap__style.is-on .m-ap__stylename { padding-inline: 28px; }
 .m-ap__sub { margin-top: 12px; }
 
-/* the swatches of the colour section: a thin ring where a colour is hardly told from its card; 自定义 is an action (a neutral swatch with an eyedropper) until a custom colour is chosen */
+/* Ring low-contrast swatches and keep the native picker directly on the eyedropper. */
 .m-ap__colours .m-ap__swatch.has-ring { background: var(--md-sys-color-outline); }
 .m-ap__colours .m-ap__swatch.has-ring::before { content: ''; position: absolute; inset: 1.5px; background: var(--sw, var(--md-sys-color-primary)); clip-path: var(--m-shape-cookie); }
 .m-ap__colours .m-ap__swatch.has-ring > .m-icon { position: relative; z-index: 1; }
 .m-ap__colours .m-ap__swatch--custom .m-icon { opacity: 1; filter: none; color: var(--md-sys-color-on-surface-variant); }
-.m-ap__colours .m-ap__swatch--custom.is-on .m-icon { color: var(--md-sys-color-on-primary); }
+.m-ap__swatch--custom { --sw: var(--md-sys-color-surface-container-highest); }
+.m-ap__swatch--custom input { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.m-ap__swatch--custom input:open { opacity: 1; }
+.m-ap__colours .m-ap__swatch--custom:has(input:focus-visible)::before { inset: 4px; }
