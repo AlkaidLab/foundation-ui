@@ -208,15 +208,32 @@ export function textColour(fillHex, surfaceHexes, { dark = false, min = 4.55 } =
 // the word drawn at 12 px, which is thinner than the type the rule is measured with). The accent containers carry their own on-container text and are not in the list.
 const SECONDARY_SURFACES = [...TEXT_SURFACES, 'surfaceDim', 'surfaceBright']
 export const SECONDARY_MIN = 4.9
-const withTextRoles = (o, dark) => {
+const onFill = (fill) => contrastOf(fill, 0xff000000) >= contrastOf(fill, 0xffffffff) ? '#000000' : '#ffffff'
+
+// Surfaces share a foreground. Keep the chosen hue but move its tone when the
+// selected mode's foreground would be unreadable against the requested colour.
+function readableSurface(hex, foreground, dark) {
+  const text = argbFromHex(foreground)
+  const fill = argbFromHex(hex)
+  if (contrastOf(fill, text) >= 6) return hex
+  const { hue, chroma, tone } = Hct.fromInt(fill)
+  for (let next = Math.round(tone); next >= 0 && next <= 100; next += dark ? -1 : 1) {
+    const candidate = Hct.from(hue, chroma, next).toInt()
+    if (contrastOf(candidate, text) >= 6) return hexFromArgb(candidate)
+  }
+  return onFill(text)
+}
+
+const withTextRoles = (o, dark, customCard) => {
   const surfaces = TEXT_SURFACES.map((k) => o[k])
+  if (customCard && !dark) surfaces.push(o.surfaceBright)
   if (o.onSurfaceVariant) o.onSurfaceVariant = textColour(o.onSurfaceVariant, SECONDARY_SURFACES.map((k) => o[k]), { dark, min: SECONDARY_MIN })
   for (const [fill, text] of [['primary', 'primaryText'], ['secondary', 'secondaryText'], ['tertiary', 'tertiaryText']]) if (o[fill]) o[text] = textColour(o[fill], surfaces, { dark })
   return o
 }
 
 /** Colour roles of one scheme as { roleName: '#rrggbb' }, in a colour style (see above). `black` (dark only) swaps the surfaces for true black; the default dark keeps the tinted ones (Material You: N6 and the neutral tones of the seed's hue). */
-export function schemeColors(seedHex, { dark = false, variant = 'tonalSpot', contrast = 0, spec = '2025', black = false, style = DEFAULT_STYLE, exactPrimary = false } = {}) {
+export function schemeColors(seedHex, { dark = false, variant = 'tonalSpot', contrast = 0, spec = '2025', black = false, style = DEFAULT_STYLE, exactPrimary = false, customColours } = {}) {
   if (!COLOR_STYLES.includes(style)) throw new Error(`unknown colour style ${style}`)
   const lib = libraryColors(seedHex, { dark, variant, contrast, spec, black })
   const roles = style === 'classic'
@@ -232,11 +249,42 @@ export function schemeColors(seedHex, { dark = false, variant = 'tonalSpot', con
       }
     }
     roles.primary = roles.surfaceTint = seedHex
-    roles.onPrimary = contrastOf(fill, 0xff000000) >= contrastOf(fill, 0xffffffff) ? '#000000' : '#ffffff'
+    roles.onPrimary = onFill(fill)
     if (style === 'classic') { roles.heroSurface = seedHex; roles.onHeroSurface = roles.onPrimary }
     if (contrastOf(fill, argbFromHex(roles.surface)) >= 3) { roles.track = seedHex; roles.onTrack = roles.onPrimary }
   }
-  return withTextRoles(roles, dark)
+  if (customColours?.secondary) {
+    roles.secondary = customColours.secondary
+    roles.onSecondary = onFill(argbFromHex(roles.secondary))
+  }
+  const customPage = customColours?.page && !(dark && black)
+  if (customPage) {
+    const page = readableSurface(customColours.page, roles.onSurface, dark)
+    roles.surface = roles.background = page
+    if (!dark) {
+      roles.surfaceContainer = page
+    }
+  }
+  if (customColours?.card) {
+    const card = readableSurface(customColours.card, roles.onSurface, dark)
+    if (dark) {
+      roles.surfaceContainerHigh = roles.surfaceContainerHighest = card
+    } else {
+      roles.surfaceBright = card
+    }
+  }
+  if (customPage || customColours?.card) {
+    // Sliders and switches share a track colour across the page and cards.
+    const surfaces = dark
+      ? [roles.surface, roles.surfaceContainerHigh, roles.surfaceContainerHighest]
+      : [roles.surface, roles.surfaceContainer, roles.surfaceBright]
+    const track = textColour(roles.track, surfaces, { dark, min: 3.05 })
+    if (track !== roles.track) {
+      roles.track = track
+      roles.onTrack = onFill(argbFromHex(track))
+    }
+  }
+  return withTextRoles(roles, dark, customColours?.card)
 }
 
 /**
@@ -286,9 +334,9 @@ function sheetFor(seed, options) {
   }
   return css
 }
-const sheetOptions = ({ light = BRAND_SEEDS.light, dark = BRAND_SEEDS.dark, variants = DEFAULT_VARIANTS, contrast = 0, black = false, style = DEFAULT_STYLE, exactPrimary = false } = {}) => ({
-  light: [light, { dark: false, variant: variants.light, contrast, style, exactPrimary }],
-  dark: [dark, { dark: true, variant: variants.dark, contrast, black, style, exactPrimary }],
+const sheetOptions = ({ light = BRAND_SEEDS.light, dark = BRAND_SEEDS.dark, variants = DEFAULT_VARIANTS, contrast = 0, black = false, style = DEFAULT_STYLE, exactPrimary = false, customColours } = {}) => ({
+  light: [light, { dark: false, variant: variants.light, contrast, style, exactPrimary, customColours }],
+  dark: [dark, { dark: true, variant: variants.dark, contrast, black, style, exactPrimary, customColours }],
 })
 
 /** Works out the two sheets of a theme ahead (at idle), so that applying it later has nothing left to compute. */

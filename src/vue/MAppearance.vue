@@ -4,10 +4,11 @@ import MSeg from './MSeg.vue'
 import MDockClock from './MDockClock.vue'
 import MIcon from './MIcon.vue'
 import MButton from './MButton.vue'
+import MExpander from './MExpander.vue'
 import MSlider from './MSlider.vue'
 import MSliderItem from './MSliderItem.vue'
 import MSwitchItem from './MSwitchItem.vue'
-import { CLOCK_FACES, COLOR_STYLES, LOOK_LIMITS, PRESET_SEEDS, clockSizesOffered, contrastRatio, effectiveClockSize, hexRgb, seedFor } from '../appearance/appearance.js'
+import { CLOCK_FACES, COLOR_STYLES, CUSTOM_COLOUR_KEYS, LOOK_LIMITS, PRESET_SEEDS, clockSizesOffered, contrastRatio, effectiveClockSize, hexRgb, seedFor } from '../appearance/appearance.js'
 import { DEFAULT_VARIANTS, schemeColors } from '../tokens/theme.js'
 import { createAccentPreview } from '../appearance/accentPreview.js'
 import { WALLPAPERS, autoPictures, wallpaperIds } from '../appearance/wallpaper.js'
@@ -29,6 +30,7 @@ const props = defineProps({ locale: { type: String, default: 'en' }, compact: { 
 const ap = useAppearance()
 const T = computed(() => appearanceTexts(props.locale))
 const s = ap.state
+const customColours = ap.appliedCustomColours
 const accentPreview = createAccentPreview()
 function previewAccent(input) {
   const hex = input.value
@@ -36,13 +38,19 @@ function previewAccent(input) {
     accentPreview.clear()
     return
   }
-  accentPreview.update({ light: hex, dark: hex, black: s.dark === 'black', style: s.colorStyle, exactPrimary: true })
+  accentPreview.update({ light: hex, dark: hex, black: s.dark === 'black', style: s.colorStyle, exactPrimary: true, customColours: customColours.value && { ...customColours.value } })
 }
 onBeforeUnmount(accentPreview.clear)
-function selectCustom(hex) {
-  accentPreview.clear()
-  if (s.color !== 'custom' || s.custom.toLowerCase() !== hex.toLowerCase()) {
-    void ap.set({ color: 'custom', custom: hex })
+async function selectCustom(hex) {
+  if (s.color === 'custom' && s.custom.toLowerCase() === hex.toLowerCase()) {
+    accentPreview.clear()
+    return
+  }
+  const release = accentPreview.finish()
+  try {
+    await ap.set({ color: 'custom', custom: hex }, { transition: false })
+  } finally {
+    release()
   }
 }
 const customLabel = computed(() => T.value.custom + ' · ' + s.custom.toUpperCase())
@@ -124,16 +132,39 @@ const previewFlat = computed(() => bakeState.value === 'baked' || bakeState.valu
 const previewVars = computed(() => (baked.value ? { ...previewStyle.value, '--m-ap-wall-baked': baked.value } : previewStyle.value))
 
 // ---- 配色风格: three cards for the same seed, each drawn live from the scheme it would give (primary, secondary and tertiary circles, a mini surface with a hero card and a container)
-const dark = computed(() => s.mode === 'dark' || (s.mode === 'system' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches))
+const systemScheme = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null
+const systemDark = ref(systemScheme?.matches ?? false)
+const syncSystemDark = (event) => { systemDark.value = event.matches }
+onMounted(() => systemScheme?.addEventListener('change', syncSystemDark))
+onBeforeUnmount(() => systemScheme?.removeEventListener('change', syncSystemDark))
+const dark = computed(() => s.mode === 'dark' || (s.mode === 'system' && systemDark.value))
 const seed = computed(() => seedFor(s, ap.wallpaperSeeds.value)[dark.value ? 'dark' : 'light'])
 const styleCards = computed(() => COLOR_STYLES.map((id) => {
-  const c = schemeColors(seed.value, { dark: dark.value, black: dark.value && s.dark === 'black', variant: dark.value ? DEFAULT_VARIANTS.dark : DEFAULT_VARIANTS.light, style: id, exactPrimary: s.color === 'custom' })
-  return { id, name: T.value[`style${id[0].toUpperCase()}${id.slice(1)}`], note: T.value[`style${id[0].toUpperCase()}${id.slice(1)}Note`], card: dark.value ? c.surfaceContainerHigh : c.surfaceBright, vars: { '--st-surface': c.surface, '--st-hero': c.heroSurface, '--st-container': c.surfaceContainerHigh, '--st-p': c.primary, '--st-s': c.secondary, '--st-t': c.tertiary, '--st-on': c.onHeroSurface } }
+  const c = schemeColors(seed.value, { dark: dark.value, black: dark.value && s.dark === 'black', variant: dark.value ? DEFAULT_VARIANTS.dark : DEFAULT_VARIANTS.light, style: id, exactPrimary: s.color === 'custom', customColours: customColours.value })
+  return { id, name: T.value[`style${id[0].toUpperCase()}${id.slice(1)}`], note: T.value[`style${id[0].toUpperCase()}${id.slice(1)}Note`], card: dark.value ? c.surfaceContainerHigh : c.surfaceBright, colours: { secondary: c.secondary, page: dark.value ? c.surface : c.surfaceContainer, card: dark.value ? c.surfaceContainerHigh : c.surfaceBright }, vars: { '--st-surface': c.surface, '--st-hero': c.heroSurface, '--st-container': c.surfaceContainerHigh, '--st-p': c.primary, '--st-s': c.secondary, '--st-t': c.tertiary, '--st-on': c.onHeroSurface } }
 }))
 // a swatch that is hardly told from the card it lies on (a very dark seed in the dark scheme, a very light one in the light scheme) gets a thin ring
-const cardHex = computed(() => styleCards.value.find((c) => c.id === s.colorStyle)?.card || '')
+const activeStyle = computed(() => styleCards.value.find((c) => c.id === s.colorStyle))
+const customColourCount = computed(() => Object.keys(s.customColours).length)
+const blackPage = computed(() => dark.value && s.dark === 'black')
+const colourRows = computed(() => CUSTOM_COLOUR_KEYS.map((key) => ({
+  key,
+  label: T.value[key + 'Colour'],
+  value: s.customColours[key] || activeStyle.value.colours[key],
+  disabled: key === 'page' && blackPage.value,
+})))
+function setCustomColour(key, value) {
+  const colours = { ...s.customColours }
+  if (value) {
+    colours[key] = value
+  } else {
+    delete colours[key]
+  }
+  void ap.set({ customColours: colours })
+}
+const cardHex = computed(() => activeStyle.value?.card || '')
 const ringed = (hex) => !!cardHex.value && /^#[0-9a-f]{6}$/i.test(hex) && contrastRatio(hexRgb(hex), hexRgb(cardHex.value)) < 1.6
-const styleNote = computed(() => styleCards.value.find((c) => c.id === s.colorStyle)?.note || '')
+const styleNote = computed(() => activeStyle.value?.note || '')
 // the seeds of the wallpaper (up to four, distinct hues) and the basic colours
 const wallSeeds = computed(() => (wall.value ? ap.wallpaperSeeds.value : []))
 async function onFile(e) { const f = e.target.files?.[0]; if (f) await ap.chooseFile(f); e.target.value = '' }
@@ -229,6 +260,22 @@ const applyUrl = () => ap.set({ background: 'wallpaper', source: 'url', url: url
         </label>
       </div>
       <p class="m-ap__note">{{ T.accentHint }}</p>
+      <MExpander v-if="customColours && !essential" :title="T.advancedColours"
+        :text="customColourCount ? T.customColourCount.replace('{count}', customColourCount) : T.automaticColours">
+        <p class="m-ap__note">{{ T.advancedColoursHint }}</p>
+        <div v-for="row in colourRows" :key="row.key" class="m-ap__field m-ap__colour-row">
+          <label>
+            <span>{{ row.label }}</span>
+            <input type="color" :value="row.value" :disabled="row.disabled" @change="setCustomColour(row.key, $event.target.value)">
+          </label>
+          <MButton v-if="s.customColours[row.key]" variant="text" @click="setCustomColour(row.key)">{{ T.resetColour }}</MButton>
+          <span v-else class="m-ap__note">{{ T.automaticColours }}</span>
+        </div>
+        <p v-if="blackPage" class="m-ap__note">{{ T.blackPageHint }}</p>
+        <div v-if="customColourCount" class="m-ap__field">
+          <MButton variant="text" @click="ap.set({ customColours: {} })">{{ T.resetAllColours }}</MButton>
+        </div>
+      </MExpander>
     </section>
 
     <section v-if="on('theme') || on('frost')" class="m-ap__row" :style="ord(2)">
