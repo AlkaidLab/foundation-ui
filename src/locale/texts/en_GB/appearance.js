@@ -10,7 +10,7 @@ export default {
   "resetAllColours": "Reset all colours",
   "advancedColoursHint": "Each custom colour replaces its automatic match. Background tones may adjust for readability.",
   "blackPageHint": "True black is active. Your page background colour is kept for other modes.",
-  "accentHint": "Sets the main colour for buttons and selections. Other colours match automatically.",
+  "accentHint": "Sets the main colour for buttons and selections. Colours you set manually are kept. The rest match automatically.",
   "look": "Interface",
   "cardCorner": "Card corners",
   "textSize": "Text size",

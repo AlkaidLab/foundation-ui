@@ -11,7 +11,7 @@ export default
   "resetAllColours": "Alle Farben zurücksetzen",
   "advancedColoursHint": "Eigene Farben ersetzen die jeweilige automatische Farbe. Hintergrundtöne werden bei Bedarf für bessere Lesbarkeit angepasst.",
   "blackPageHint": "Reines Schwarz ist aktiv. Die Seitenfarbe bleibt für andere Modi gespeichert.",
-  "accentHint": "Legt die Hauptfarbe für Schaltflächen und Auswahlen fest. Weitere Farben werden automatisch abgestimmt.",
+  "accentHint": "Legt die Hauptfarbe für Schaltflächen und ausgewählte Elemente fest. Manuell gewählte Farben bleiben erhalten. Die übrigen Farben werden automatisch abgestimmt.",
   "look": "Oberfläche",
   "cardCorner": "Kartenecken",
   "textSize": "Textgröße",

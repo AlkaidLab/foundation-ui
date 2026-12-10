@@ -11,7 +11,7 @@ export default
   "resetAllColours": "Ripristina tutti i colori",
   "advancedColoursHint": "Ogni colore personalizzato sostituisce quello automatico corrispondente. I toni di sfondo possono variare per migliorare la leggibilità.",
   "blackPageHint": "Il nero assoluto è attivo. Lo sfondo della pagina resta salvato per le altre modalità.",
-  "accentHint": "Imposta il colore principale di pulsanti e selezioni. Gli altri colori si abbinano automaticamente.",
+  "accentHint": "Imposta il colore principale di pulsanti e selezioni. I colori scelti a mano vengono mantenuti. Gli altri si abbinano automaticamente.",
   "look": "Interfaccia",
   "cardCorner": "Angoli delle schede",
   "textSize": "Dimensione testo",

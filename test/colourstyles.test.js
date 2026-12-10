@@ -50,9 +50,30 @@ test('manual colours override only their own role and a black page takes priorit
 test('every supported locale provides the advanced colour controls and hints', () => {
   for (const locale of LOCALE_CODES) {
     const labels = appearanceTexts(locale)
-    for (const key of ['advancedColours', 'secondaryColour', 'pageColour', 'cardColour', 'automaticColours', 'customColourCount', 'resetColour', 'resetAllColours', 'advancedColoursHint', 'blackPageHint']) {
+    for (const key of ['accentHint', 'advancedColours', 'secondaryColour', 'pageColour', 'cardColour', 'automaticColours', 'customColourCount', 'resetColour', 'resetAllColours', 'advancedColoursHint', 'blackPageHint']) {
       assert.ok(labels[key], locale + ': ' + key)
       if (!locale.startsWith('en')) assert.notEqual(labels[key], appearanceTexts('en')[key], locale + ': ' + key)
+    }
+  }
+})
+
+test('slider and switch tracks contrast with custom page and card backgrounds', () => {
+  for (const [dark, black] of MODES) {
+    for (const style of COLOR_STYLES) {
+      for (const seed of ['#4a9eff', '#808080', '#ffffff', '#000000']) {
+        const page = dark ? '#505050' : '#cccccc'
+        const card = dark ? '#414141' : '#c0c0c0'
+        for (const customColours of [{ page }, { card }, { page, card }]) {
+          const roles = schemeColors(seed, { style, dark, black, exactPrimary: true, customColours })
+          const surfaces = dark
+            ? [roles.surface, roles.surfaceContainerHigh, roles.surfaceContainerHighest]
+            : [roles.surface, roles.surfaceContainer, roles.surfaceBright]
+          for (const surface of surfaces) {
+            assert.ok(ratio(roles.track, surface) >= 3, `${style} ${seed}: ${roles.track} on ${surface}`)
+          }
+          assert.ok(ratio(roles.track, roles.onTrack) >= 3)
+        }
+      }
     }
   }
 })

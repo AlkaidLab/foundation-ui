@@ -10,7 +10,7 @@ export default {
   "resetAllColours": "Obnovit všechny barvy",
   "advancedColoursHint": "Vlastní barva nahradí odpovídající automatickou barvu. Odstín pozadí se může upravit pro lepší čitelnost.",
   "blackPageHint": "Je zapnutá čistě černá. Barva pozadí stránky zůstane uložená pro ostatní režimy.",
-  "accentHint": "Určuje hlavní barvu tlačítek a vybraných položek. Ostatní barvy se sladí automaticky.",
+  "accentHint": "Určuje hlavní barvu tlačítek a vybraných položek. Ručně nastavené barvy zůstanou zachovány, ostatní se sladí automaticky.",
   "look": "Rozhraní",
   "cardCorner": "Rohy karet",
   "textSize": "Velikost textu",

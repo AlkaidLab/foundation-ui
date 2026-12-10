@@ -26,7 +26,7 @@ import { appearanceTexts, motionSystemLabel } from './appearanceTexts.js'
  * overview and the other pages, the fade, the animations; 'home' = the overview tiles (layout, smart tiles, clock, density, host card). The sections keep their markup and order whichever part shows them.
  * `essential` (the guide): the wallpaper, the colour and light or dark first, then the colour style and the blur and tint sliders, all in view; the rest stays on the 个性化 page. The sliders are the MSliderItem of the Panel's HDR page (size m, title, value, an icon at each end).
  */
-const props = defineProps({ locale: { type: String, default: 'en' }, compact: { type: Boolean, default: false }, showIcons: { type: Boolean, default: true }, essential: { type: Boolean, default: false }, part: { type: String, default: '' }, advancedColours: Boolean })
+const props = defineProps({ locale: { type: String, default: 'en' }, compact: { type: Boolean, default: false }, showIcons: { type: Boolean, default: true }, essential: { type: Boolean, default: false }, part: { type: String, default: '' } })
 const ap = useAppearance()
 const T = computed(() => appearanceTexts(props.locale))
 const s = ap.state
@@ -260,7 +260,7 @@ const applyUrl = () => ap.set({ background: 'wallpaper', source: 'url', url: url
         </label>
       </div>
       <p class="m-ap__note">{{ T.accentHint }}</p>
-      <MExpander v-if="advancedColours && !essential" :title="T.advancedColours"
+      <MExpander v-if="customColours && !essential" :title="T.advancedColours"
         :text="customColourCount ? T.customColourCount.replace('{count}', customColourCount) : T.automaticColours">
         <p class="m-ap__note">{{ T.advancedColoursHint }}</p>
         <div v-for="row in colourRows" :key="row.key" class="m-ap__field m-ap__colour-row">

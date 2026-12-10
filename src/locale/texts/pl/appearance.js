@@ -10,7 +10,7 @@ export default {
   "resetAllColours": "Przywróć wszystkie kolory",
   "advancedColoursHint": "Każdy wybrany kolor zastępuje odpowiedni kolor automatyczny. Odcień tła może się zmienić dla zachowania czytelności.",
   "blackPageHint": "Włączono czystą czerń. Kolor tła strony pozostaje zapisany dla innych trybów.",
-  "accentHint": "Określa główny kolor przycisków i zaznaczeń. Pozostałe kolory dobierane są automatycznie.",
+  "accentHint": "Określa główny kolor przycisków i zaznaczeń. Kolory ustawione ręcznie pozostają bez zmian, a pozostałe są dobierane automatycznie.",
   "look": "Interfejs",
   "cardCorner": "Narożniki kart",
   "textSize": "Rozmiar tekstu",

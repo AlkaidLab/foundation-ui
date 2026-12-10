@@ -11,7 +11,7 @@ export default
   "resetAllColours": "Restablecer todos los colores",
   "advancedColoursHint": "Cada color personalizado sustituye a su equivalente automático. El tono de fondo puede ajustarse para facilitar la lectura.",
   "blackPageHint": "El negro puro está activo. El fondo de página se conserva para otros modos.",
-  "accentHint": "Define el color principal de los botones y las selecciones. Los demás colores se combinan automáticamente.",
+  "accentHint": "Define el color principal de los botones y las selecciones. Los colores que hayas elegido se conservan. El resto se combina automáticamente.",
   "look": "Interfaz",
   "cardCorner": "Esquinas de las tarjetas",
   "textSize": "Tamaño del texto",

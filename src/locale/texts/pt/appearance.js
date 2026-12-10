@@ -10,7 +10,7 @@ export default {
   "resetAllColours": "Repor todas as cores",
   "advancedColoursHint": "Cada cor personalizada substitui a cor automática correspondente. O tom do fundo pode ser ajustado para facilitar a leitura.",
   "blackPageHint": "O preto puro está ativo. A cor de fundo da página fica guardada para os outros modos.",
-  "accentHint": "Define a cor principal dos botões e das seleções. As outras cores são combinadas automaticamente.",
+  "accentHint": "Define a cor principal dos botões e das seleções. As cores escolhidas manualmente são mantidas. As restantes são combinadas automaticamente.",
   "look": "Interface",
   "cardCorner": "Cantos dos cartões",
   "textSize": "Tamanho do texto",

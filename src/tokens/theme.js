@@ -257,7 +257,8 @@ export function schemeColors(seedHex, { dark = false, variant = 'tonalSpot', con
     roles.secondary = customColours.secondary
     roles.onSecondary = onFill(argbFromHex(roles.secondary))
   }
-  if (customColours?.page && !(dark && black)) {
+  const customPage = customColours?.page && !(dark && black)
+  if (customPage) {
     const page = readableSurface(customColours.page, roles.onSurface, dark)
     roles.surface = roles.background = page
     if (!dark) {
@@ -270,6 +271,17 @@ export function schemeColors(seedHex, { dark = false, variant = 'tonalSpot', con
       roles.surfaceContainerHigh = roles.surfaceContainerHighest = card
     } else {
       roles.surfaceBright = card
+    }
+  }
+  if (customPage || customColours?.card) {
+    // Sliders and switches share a track colour across the page and cards.
+    const surfaces = dark
+      ? [roles.surface, roles.surfaceContainerHigh, roles.surfaceContainerHighest]
+      : [roles.surface, roles.surfaceContainer, roles.surfaceBright]
+    const track = textColour(roles.track, surfaces, { dark, min: 3.05 })
+    if (track !== roles.track) {
+      roles.track = track
+      roles.onTrack = onFill(argbFromHex(track))
     }
   }
   return withTextRoles(roles, dark, customColours?.card)

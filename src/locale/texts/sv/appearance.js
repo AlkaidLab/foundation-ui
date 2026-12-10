@@ -10,7 +10,7 @@ export default {
   "resetAllColours": "Återställ alla färger",
   "advancedColoursHint": "Varje egen färg ersätter motsvarande automatiska färg. Bakgrundstonen kan justeras för bättre läsbarhet.",
   "blackPageHint": "Kolsvart är aktivt. Sidans bakgrundsfärg sparas för andra lägen.",
-  "accentHint": "Anger huvudfärgen för knappar och markeringar. Övriga färger matchas automatiskt.",
+  "accentHint": "Anger huvudfärg för knappar och markeringar. Färger du valt själv behålls. Övriga färger matchas automatiskt.",
   "look": "Gränssnitt",
   "cardCorner": "Hörn på kort",
   "textSize": "Textstorlek",

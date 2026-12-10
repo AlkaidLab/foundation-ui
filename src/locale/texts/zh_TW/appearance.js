@@ -10,7 +10,7 @@ export default {
   "resetAllColours": "全部恢復自動搭配",
   "advancedColoursHint": "手動選色會覆蓋對應的自動配色。背景亮度會視需要調整，讓文字清楚可讀。",
   "blackPageHint": "目前使用純黑背景。你的頁面背景色會保留，離開純黑模式後恢復。",
-  "accentHint": "設定按鈕與選取項目的主色，其他顏色預設自動搭配。",
+  "accentHint": "設定按鈕與選取項目的主色。手動設定的顏色會保留，其餘顏色自動搭配。",
   "look": "介面",
   "cardCorner": "卡片圓角",
   "listStyle": "列表欄",

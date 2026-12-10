@@ -10,7 +10,7 @@ export default {
   "resetAllColours": "Tüm renkleri sıfırla",
   "advancedColoursHint": "Her özel renk, karşılık gelen otomatik rengin yerini alır. Okunabilirlik için arka plan tonu ayarlanabilir.",
   "blackPageHint": "Saf siyah etkin. Sayfa arka planı diğer modlar için saklanır.",
-  "accentHint": "Düğmelerin ve seçimlerin ana rengini belirler. Diğer renkler otomatik eşleştirilir.",
+  "accentHint": "Düğmelerin ve seçili öğelerin ana rengini belirler. Elle ayarladığınız renkler korunur. Diğer renkler otomatik olarak eşleştirilir.",
   "look": "Arayüz",
   "cardCorner": "Kart köşeleri",
   "textSize": "Metin boyutu",
