@@ -34,6 +34,9 @@
 .m-rc__heroview > .m-switch, .m-rc__heroview > .m-rc__jump { margin-top: auto; }
 /* the rows share the height of 大 and 特大, so the tile is full and the controls are not squeezed to its top */
 .m-rc.is-l .m-rc__rows, .m-rc.is-xl .m-rc__rows { grid-auto-rows: minmax(48px, 1fr); }
+/* Stacked controls need their full row height, even when the tile has to scroll. */
+.m-rc:is(.is-l, .is-xl) .m-rc__cols > .m-rc__rows { grid-auto-rows: minmax(min-content, 1fr); overflow-y: auto; }
+.m-rc:is(.is-l, .is-xl) .m-rc__cols .m-rc__row { min-block-size: 48px; }
 html.m-has-wallpaper :is(.m-rc__text small, .m-rc__note, .m-rc__client) { color: color-mix(in srgb, var(--md-sys-color-on-surface) 78%, transparent); }
 
 /* 中 of the DualSense tuning holds one slider: the head opens the page with all of them */

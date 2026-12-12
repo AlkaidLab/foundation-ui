@@ -187,6 +187,8 @@ html[data-motion='reduced'] .m-srow-leave-active, html[data-motion='reduced'] .m
 .m-item__edit { color: var(--md-sys-color-on-surface-variant); font-size: 20px; }
 .m-vdialog__help { margin: 0 0 16px; font: var(--m-body-medium); color: var(--md-sys-color-on-surface-variant); }
 .m-vdialog__row { display: flex; align-items: flex-start; gap: 8px; min-width: min(420px, 100%); }
+/* Keep the floating label inside the dialog's scroll area when there is no help text. */
+.m-vdialog__row:first-child { padding-block-start: 8px; }
 .m-vdialog__row .m-vdialog__field { flex: 1; min-width: 0; }
 
 /* ---- A field of a form: plain on the surface, no row around it; a group of them is spaced as a form ---- */
