@@ -21,6 +21,7 @@
     "./icons": "./src/icons/icons.js",
     "./announcements": "./src/announcements/index.js",
     "./telemetry": "./src/telemetry/index.js",
+    "./build/locale-chunks": "./src/build/localeChunks.js",
     "./build/private-sourcemaps": "./src/build/privateSourcemaps.js",
     "./build/sourcemap": "./src/build/sourcemap.js",
     "./community": "./src/community/index.js",

@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted } from 'vue'
+import { useTileFit } from './fitTiles.js'
 
 // Fit-to-room for the rows of a tile (fs52-tiles-real-fit). A list, a row of chips or a block stack that has more entries than its tile has room for does not end in a cut row: it shows the entries
 // that fit whole and takes the rest out of the layout (display: none), so nothing is cut by the tile's edge or by the list's own clip and nothing overflows onto the title above. Mark the container with
@@ -17,30 +17,28 @@ export function overflowing(box, kids) {
   return kids.some((k) => { const r = k.getBoundingClientRect(); return r.height > 0 && (r.bottom > bottom + EPS || r.top < top - EPS) })
 }
 
-export function fitRows(box) {
-  const all = [...box.children]
-  for (const k of all) if (k.hasAttribute('data-fit-hidden')) { k.style.removeProperty('display'); k.removeAttribute('data-fit-hidden') }
-  const cs = getComputedStyle(box); if (cs.display === 'none') return
-  const keep = box.getAttribute('data-fit-rows') === 'drop' ? 0 : 1
-  const shown = all.filter((k) => getComputedStyle(k).display !== 'none')
-  while (shown.length > keep && overflowing(box, shown)) {
-    const k = shown.pop(); k.style.display = 'none'; k.setAttribute('data-fit-hidden', '')
+export function fitRows(box) { fitBoxes([box]) }
+
+function fitBoxes(boxes) {
+  // Restore together, then read all boxes before hiding one more row in each overflowing box.
+  for (const box of boxes) {
+    for (const k of box.children) if (k.hasAttribute('data-fit-hidden')) { k.style.removeProperty('display'); k.removeAttribute('data-fit-hidden') }
+  }
+  let active = boxes.filter((box) => getComputedStyle(box).display !== 'none').map((box) => ({
+    box,
+    keep: box.getAttribute('data-fit-rows') === 'drop' ? 0 : 1,
+    shown: [...box.children].filter((k) => getComputedStyle(k).display !== 'none'),
+  }))
+  while (active.length) {
+    active = active.filter(({ box, keep, shown }) => shown.length > keep && overflowing(box, shown))
+    for (const { shown } of active) {
+      const k = shown.pop()
+      k.style.display = 'none'
+      k.setAttribute('data-fit-hidden', '')
+    }
   }
 }
 
-/** Fits the rows of every marked container under `rootRef` after it is drawn, when a tile or the window changes size, and when the content changes (one pass per frame). */
 export function useFitRows(rootRef) {
-  let raf = 0, ro = null, mo = null
-  const pass = () => {
-    raf = 0; const root = rootRef.value; if (!root) return
-    for (const box of root.querySelectorAll(FIT_ROWS_SELECTOR)) { const t = box.closest('.m-tile'); if (t) ro?.observe(t); fitRows(box) }
-  }
-  const queue = () => { if (!raf) raf = requestAnimationFrame(pass) }
-  onMounted(() => {
-    queue()
-    if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(queue); ro.observe(rootRef.value) }
-    if (typeof MutationObserver !== 'undefined') { mo = new MutationObserver(queue); mo.observe(rootRef.value, { childList: true, characterData: true, subtree: true }) }
-    if (typeof document !== 'undefined' && document.fonts) { document.fonts.ready?.then(queue); document.fonts.addEventListener?.('loadingdone', queue) } // a font that arrives late changes every width
-  })
-  onBeforeUnmount(() => { ro?.disconnect(); mo?.disconnect(); if (typeof document !== 'undefined') document.fonts?.removeEventListener?.('loadingdone', queue); if (raf) cancelAnimationFrame(raf) })
+  useTileFit(rootRef, (roots) => fitBoxes(roots.flatMap((root) => [...root.querySelectorAll(FIT_ROWS_SELECTOR)])))
 }

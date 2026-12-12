@@ -196,6 +196,9 @@
 .m-cover-grid { --m-cover-ratio: 2 / 3; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--m-cover-min, 148px), 1fr)); gap: 12px; }
 .m-cover { container: m-cover / inline-size; position: relative; isolation: isolate; width: 100%; display: flex; flex-direction: column; padding: 8px; border-radius: 28px; background: var(--m-card); color: var(--md-sys-color-on-surface); transition: border-radius var(--m-spring-fast-spatial-duration) var(--m-spring-fast-spatial), transform var(--m-spring-fast-spatial-duration) var(--m-spring-fast-spatial), box-shadow var(--m-spring-fast-effects-duration) var(--m-spring-fast-effects); }
 .m-cover:hover { transform: translateY(-2px); box-shadow: 0 6px 18px color-mix(in srgb, var(--md-sys-color-shadow) 16%, transparent); }
+/* Keep the grid, labels, focus order and drop targets intact. The cover has an exact
+   aspect ratio, so the browser can skip its subtree off screen without scroll jumps. */
+.m-cover-grid.is-large .m-cover__frame { aspect-ratio: var(--m-cover-ratio, 2 / 3); width: 100%; content-visibility: auto; }
 .m-cover__frame { position: relative; border-radius: 20px; overflow: hidden; }
 .m-cover__art { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 100%; aspect-ratio: var(--m-cover-ratio, 2 / 3); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-size: 48px; overflow: hidden; cursor: pointer; } .m-cover__art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .m-cover__label { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; padding: 10px 8px 6px; cursor: pointer; min-width: 0; border-radius: 12px; }

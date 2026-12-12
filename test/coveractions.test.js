@@ -25,9 +25,9 @@ test('a button of the row never shrinks or wraps, and the compact row is the sam
   assert.ok(/\.m-cover__actions\[data-compact\] \.m-cover__act span \{ display: none; \}/.test(css))
   assert.ok(!/@container m-cover \(max-width: 190px\)/.test(css), 'a fixed card width no longer decides: the measurement does (a label of another language is another width)')
   const grid = read('src/vue/MCoverGrid.vue')
-  assert.ok(grid.includes('const anyCompact = need.some(Boolean)') && grid.includes('const compact = anyCompact'), 'one look per grid: if any card cannot fit its labels, every card shows icons')
-  assert.ok(grid.includes("compactNeeded(") && grid.includes("setAttribute('data-compact', '')") && grid.includes("setAttribute('data-tip', label)"))
-  assert.ok(grid.includes('new ResizeObserver(schedule)') && grid.includes('onUpdated(schedule)') && grid.includes('document.fonts?.ready'))
+  assert.ok(grid.includes('compact.value = need.some(Boolean)') && grid.includes(':data-compact="compact'), 'one look per grid: if any card cannot fit its labels, every card shows icons')
+  assert.ok(grid.includes("compactNeeded(") && grid.includes("setAttribute('data-compact', '')") && grid.includes(':data-tip="compact ? a.label'))
+  assert.ok(grid.includes('new ResizeObserver(schedule)') && grid.includes('watch([samples,') && grid.includes('document.fonts?.ready'))
   assert.ok(grid.includes(':aria-label="`${a.label}: ${item.title}`"'), 'the icon button keeps its name for a screen reader')
 })
 

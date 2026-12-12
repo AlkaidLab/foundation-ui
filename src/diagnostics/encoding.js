@@ -47,7 +47,7 @@ export function decodeLogLine(bytes) {
 }
 
 // A log written as UTF-16 (a BOM, or the zero bytes of ASCII text in two-byte units) is read as a whole: line by line would cut a unit in half.
-function utf16Of(bytes) {
+export function utf16Of(bytes) {
   if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) return 'utf-16le'
   if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) return 'utf-16be'
   const n = Math.min(bytes.length, 512) & ~1
@@ -92,6 +92,7 @@ export function createLogByteDecoder() {
   let pending = new Uint8Array(0)
   let first = true
   return {
+    get pendingBytes() { return pending.byteLength },
     push(input, { final = false } = {}) {
       let chunk = toBytes(input)
       if (first && chunk.length) {
@@ -120,7 +121,8 @@ export function createLogByteDecoder() {
         return decodeLogLine(bytes)
       }
       const complete = bytes.subarray(0, end + 1)
-      pending = bytes.subarray(end + 1)
+      // A zero-length view still pins the entire delta across subsequent 304s.
+      pending = bytes.slice(end + 1)
       const text = decodeLogBytes(complete)
       if (!final) return text
       const rest = pending.length ? decodeLogLine(pending) : ''

@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted } from 'vue'
+import { useTileFit } from './fitTiles.js'
 
 // Fit-to-room for the values of a tile (fs52-tiles-real-fit). A value that is wider than the room its tile gives it (`3840×2160`, `2160p`, `home.sky-hua.xyz`, `Moonlight macOS Enhanced`) is not cut with an
 // ellipsis: its font shrinks to fit, down to 60 %, and below that it wraps (`data-fit-wrap`, tilefit.css). The text of the person's host decides the width, so the tile reads it as it is drawn.
@@ -24,8 +24,7 @@ export function fitDetail(el) {
   if (size > MIN_PX && el.scrollWidth > room + 0.5) el.style.fontSize = `${MIN_PX}px`
 }
 
-export function fitElement(el) {
-  el.style.removeProperty('font-size'); el.removeAttribute('data-fit-wrap')
+function measure(el) {
   const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return
   const size = parseFloat(cs.fontSize); if (!(size > 0)) return
   let room = el.clientWidth
@@ -35,22 +34,26 @@ export function fitElement(el) {
   const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0)
   const k = fitScale(el.scrollWidth - pad, room - pad, Math.max(FIT_MIN, Math.min(1, MIN_PX / size))) // never below 11 px: a value that would need less wraps at its own size
   if (k === 1) return
-  if (k === null) { el.setAttribute('data-fit-wrap', ''); return }
-  el.style.fontSize = `${(size * k).toFixed(2)}px`
+  return k === null ? null : `${(size * k).toFixed(2)}px`
 }
+
+function fitElements(labels) {
+  for (const el of labels) { el.style.removeProperty('font-size'); el.removeAttribute('data-fit-wrap') }
+  const sizes = labels.map(measure)
+  labels.forEach((el, i) => {
+    if (sizes[i] === null) el.setAttribute('data-fit-wrap', '')
+    else if (sizes[i]) el.style.fontSize = sizes[i]
+  })
+}
+
+export function fitElement(el) { fitElements([el]) }
 
 /** Fits every value of the tiles under `rootRef` after it is drawn, when a tile or the window changes size, and when a value changes (one pass per frame). */
 export function useFitText(rootRef) {
-  let raf = 0, ro = null, mo = null
-  const seen = new WeakSet()
-  // every tile is observed on its own box (a tile can change size while the grid does not: the plan gives it another size, a neighbour is added), and a font that arrives late changes every width: one more pass
-  const pass = () => { raf = 0; const root = rootRef.value; if (!root) return; for (const el of root.querySelectorAll(FIT_SELECTOR)) { const t = el.closest('.m-tile, .m-dcard, .m-dsmall'); if (t && ro && !seen.has(t)) { seen.add(t); ro.observe(t) } fitElement(el) }; for (const el of root.querySelectorAll('[data-fit-detail]')) fitDetail(el) }
-  const queue = () => { if (!raf) raf = requestAnimationFrame(pass) }
-  onMounted(() => {
-    queue()
-    if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(queue); ro.observe(rootRef.value) }
-    if (typeof MutationObserver !== 'undefined') { mo = new MutationObserver(queue); mo.observe(rootRef.value, { childList: true, characterData: true, subtree: true }) }
-    if (typeof document !== 'undefined' && document.fonts) { document.fonts.ready?.then(queue); document.fonts.addEventListener?.('loadingdone', queue) }
+  useTileFit(rootRef, (roots) => {
+    fitElements(roots.flatMap((root) => [...root.querySelectorAll(FIT_SELECTOR)]))
+    for (const root of roots) {
+      for (const el of root.querySelectorAll('[data-fit-detail]')) fitDetail(el)
+    }
   })
-  onBeforeUnmount(() => { ro?.disconnect(); mo?.disconnect(); if (typeof document !== 'undefined') document.fonts?.removeEventListener?.('loadingdone', queue); if (raf) cancelAnimationFrame(raf) })
 }

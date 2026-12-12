@@ -82,6 +82,7 @@ const CAPS_MBPS = [0, 20, 50, 100, 150] // the ceiling's chips; 0 = automatic (t
 export function buildCatalogue(x, T) {
   const now = x.now ?? Date.now()
   const h = x.history?.samples || {}
+  const summary = x.history?.logSummary?.(x.logText, now)
   const s = realSession(x.session, x.clients)
   const coverOf = (name) => (x.apps || []).find((a) => a.name === name)?.cover || ''
   const curve = (id, icon, points, value, unit, caption, decimals = 0, max) => ({ id, title: T[`c_${id}`], icon, points, max, peak: peakOf(points, decimals), value: value === null || value === undefined ? '' : Number(value).toFixed(decimals), unit, caption })
@@ -104,7 +105,7 @@ export function buildCatalogue(x, T) {
 
   const last = x.history?.last?.() || null
   d['last-session'] = { type: 'rows', icon: 'history', title: T['c_last-session'], empty: T.lastNone, cover: last ? coverOf(last.app) : '', rows: last ? [{ icon: 'sports_esports', title: last.app || last.client || '–', value: when(last.start) }, { icon: 'schedule', title: T.length, value: fmtMin(last.ms / 60000, T) }, { icon: 'speed', title: T.bitrateAvg, value: `${last.bitrate} ${T.mbps}` }, { icon: 'videocam', title: T.fpsAvg, value: `${last.fps} ${T.fpsUnit}` }, { icon: 'timer', title: T.p95, value: `${last.p95} ${T.ms}` }, { icon: 'warning', title: T.dropped, value: String(last.dropped) }] : [] }
-  const days = heatDays(x.history?.days, now, 30, logDays(x.logText))
+  const days = heatDays(x.history?.days, now, 30, summary ? summary.days : logDays(x.logText))
   const total = days.reduce((a, b) => a + b.value, 0)
   d['session-heat'] = { type: 'heat', icon: 'schedule', title: T['c_session-heat'], days, total: total ? fmtMin(total, T) : '', caption: T.days30, empty: T.historyNone }
   d['recent-games'] = { type: 'apps', icon: 'sports_esports', title: T['c_recent-games'], empty: T.recentNone, items: recentApps(x.history?.sessions || [], 6).map((r) => ({ name: r.app, cover: coverOf(r.app), sub: when(r.at) })) }
@@ -125,7 +126,7 @@ export function buildCatalogue(x, T) {
   d['gamepad-status'] = x.pads ? { type: 'rows', icon: 'sports_esports', title: T['c_gamepad-status'], rows: [{ icon: 'sports_esports', title: x.pads.title || T.gamepad, value: x.pads.text, tone: x.pads.tone }] } : null
   d['usb-devices'] = typeof x.usb === 'number' ? { type: 'rows', icon: 'usb', title: T['c_usb-devices'], big: String(x.usb), rows: [{ icon: 'usb', title: x.usb ? T.usbCount : T.usbNone, value: '' }] } : null
 
-  const eh = errorsByHour(x.logText, now, 24)
+  const eh = summary ? summary.hourly : errorsByHour(x.logText, now, 24)
   // the newest lines of the log beside the bars (大: three, 特大: eight), the same lines the 日志 tile shows
   const errLines = (x.logs?.rows || []).slice(0, 8).map((r) => ({ icon: r.level === 'Warning' ? 'warning' : 'error', title: r.text, sub: r.time, tone: r.level === 'Warning' ? 'warn' : 'err' }))
   d.errors = eh ? { lines: errLines, type: 'bars', icon: 'error', title: T.c_errors, labels: eh.labels, series: [{ id: 'e', label: T.errorsLabel, values: eh.errors, color: 'var(--md-sys-color-error)' }, { id: 'w', label: T.warningsLabel, values: eh.warnings, color: 'var(--md-sys-color-warning)' }], total: eh.total, empty: T.logNone } : null
@@ -185,6 +186,7 @@ const dkey = (at) => { const d = new Date(at); return `${d.getFullYear()}-${Stri
 export function buildCatalogueDetails(x, T) {
   const now = x.now ?? Date.now()
   const h = x.history?.samples || {}
+  const summary = x.history?.logSummary?.(x.logText, now)
   const s = realSession(x.session, x.clients)
   const out = {}
   const step = x.sampleSec || 3
@@ -207,11 +209,11 @@ export function buildCatalogueDetails(x, T) {
   if (s && (h.loss || []).length > 1) out.loss = { title: T.c_loss, ranges, sections: [bitrate.length > 1 && { type: 'chartx', title: `${T.bitrate} (${T.mbps})`, chart: 'area', series: [{ id: 'b', label: T.bitrate, values: bitrate }], step, height: 110, unit: ` ${T.mbps}`, decimals: 1 }, { type: 'chartx', title: `${T.loss} (%)`, chart: 'bar', series: [{ id: 'l', label: T.loss, values: h.loss, color: 'var(--md-sys-color-error)' }], step, height: 70, unit: ' %', decimals: 1 }, { type: 'note', text: T.noDownlink }].filter(Boolean) }
   if ((h.cpu || []).length > 1 || (h.gpu || []).length > 1) out.load = { title: T.c_load, ranges, sections: [{ type: 'chartx', chart: 'line', series: [{ id: 'cpu', label: T.loadCpu, values: h.cpu || [] }, ...((h.gpu || []).length > 1 ? [{ id: 'gpu', label: T.loadGpu, values: h.gpu }] : [])], step, height: 200, unit: ' %', max: 100 }] }
   if ((h.mem || []).length > 1) out['memory-trend'] = { title: T['c_memory-trend'], ranges, sections: [{ type: 'chartx', chart: 'area', series: [{ id: 'm', label: T.memory, values: h.mem }], step, height: 180, unit: ' %', max: 100 }] }
-  const eh = errorsByHour(x.logText, now, 24)
+  const eh = summary ? summary.hourly : errorsByHour(x.logText, now, 24)
   if (eh) out.errors = { title: T.c_errors, sections: [{ type: 'chartx', chart: 'stackbar', series: [{ id: 'e', label: T.errorsLabel, values: eh.errors, color: 'var(--md-sys-color-error)' }, { id: 'w', label: T.warningsLabel, values: eh.warnings, color: 'var(--md-sys-color-warning)' }], labels: eh.labels, height: 200, floor: 4 }] }
   // clients: 30 days of play time and, per client, its share and the last 14 days from the sessions this interface has seen
   const sessions = x.history?.sessions || []
-  const heat = heatDays(x.history?.days, now, 30, logDays(x.logText))
+  const heat = heatDays(x.history?.days, now, 30, summary ? summary.days : logDays(x.logText))
   if (x.clients) {
     const per = new Map()
     for (const r of sessions) { const e = per.get(r.client) || { minutes: 0, days: {} }; e.minutes += r.ms / 60000; const k = dkey(r.start); e.days[k] = (e.days[k] || 0) + r.ms / 60000; per.set(r.client, e) }

@@ -41,3 +41,30 @@ test('a list that clips itself counts its own edge, not only the tile', () => {
   fitRows(box)
   assert.deepEqual(hidden(kids), [false, false, true])
 })
+
+test('tile fits share observers and only revisit the dirty tile for a text edit', async (t) => {
+  const { observeTileFits } = await import('../src/vue/fitTiles.js')
+  let mutation, frame, requests = 0, disconnected = 0
+  const saved = { MutationObserver: globalThis.MutationObserver, requestAnimationFrame: globalThis.requestAnimationFrame }
+  t.after(() => Object.assign(globalThis, saved))
+  globalThis.MutationObserver = class {
+    constructor(fn) { mutation = fn }
+    observe() {}
+    disconnect() { disconnected++ }
+  }
+  globalThis.requestAnimationFrame = (fn) => { frame = fn; return ++requests }
+  const tile = { nodeType: 1, closest: () => tile }
+  const root = { contains: (el) => el === tile }
+  const calls = []
+  const off1 = observeTileFits(root, (els) => calls.push(els))
+  const off2 = observeTileFits(root, (els) => calls.push(els))
+  frame()
+  mutation([{ target: tile }, { target: tile }])
+  frame()
+  assert.deepEqual(calls, [[root], [root], [tile], [tile]])
+  assert.equal(requests, 2)
+  off1()
+  assert.equal(disconnected, 0)
+  off2()
+  assert.equal(disconnected, 1)
+})

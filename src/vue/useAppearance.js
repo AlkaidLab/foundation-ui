@@ -50,9 +50,9 @@ const changesColoursOnly = (patch) => Object.keys(patch).length > 0 && Object.ke
 const fadesThePicture = () => typeof document.startViewTransition === 'function' && !reducedMotion() && !(() => { try { return localStorage.getItem('foundation-ui.theme-fade') === 'off' } catch { return false } })()
 const holdColourTransitions = (on) => document.documentElement.classList.toggle('m-theme-fade', on)
 
-async function apply() {
+async function apply(initial = false) {
   status.value = 'loading'
-  status.value = await applyAppearance(document.documentElement, { ...state, customColours: appliedCustomColours.value }, { file }) === 'superseded' ? status.value : document.documentElement.dataset.wallpaper
+  status.value = await applyAppearance(document.documentElement, { ...state, customColours: appliedCustomColours.value }, { file, initial }) === 'superseded' ? status.value : document.documentElement.dataset.wallpaper
   const seeds = pictureSeeds()
   if (seeds.join() !== wallpaperSeeds.value.join()) wallpaperSeeds.value = [...seeds]
 }
@@ -79,7 +79,7 @@ export function useAppearance() {
       Object.assign(state, appearance)
       try { file = localStorage.getItem(IMAGE_KEY) || ''; hasFile.value = !!file } catch { file = '' }
       modeHandler?.(state.mode)
-      await apply()
+      await apply(true)
     },
     async set(patch, { transition = true } = {}) {
       const before = state.mode

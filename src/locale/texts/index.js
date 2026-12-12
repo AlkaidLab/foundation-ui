@@ -353,6 +353,9 @@ export const PARTIALS = {
   uk: { announcement: uk_announcement, appearance: uk_appearance, coach: uk_coach, error: uk_error, guide: uk_guide, homeCatalogue: uk_homeCatalogue, homeEdit: uk_homeEdit, remote: uk_remote, webAccess: uk_webAccess, b3: uk_b3, modeList: uk_modeList, networkOverview: uk_networkOverview, reach: uk_reach, vddPage: uk_vddPage, vdd: uk_vdd, offline: uk_offline, source: uk_source, doctor: uk_doctor },
 }
 
+// Search all languages without loading any component pack in the renderer.
+export const LANGUAGE_KEYWORDS = [...new Set(TEXT_CODES.map((code) => PARTIALS[code].guide.language).filter(Boolean))]
+
 /** The partial table for a code and a module. English and Chinese have none (they are the bases). */
 export const partialFor = (locale, moduleName) => {
   const code = canonicalLocale(locale)
@@ -362,3 +365,7 @@ export const partialFor = (locale, moduleName) => {
 
 /** Resolve one module: en and zh are its full tables, locale selects the partial. */
 export const textTable = (moduleName, locale, en, zh) => resolveTexts(en, zh, locale, partialFor(locale, moduleName))
+
+// Node and development already have all tables. The build plugin supplies
+// the asynchronous implementation for the same public API.
+export function loadLocale() {}
