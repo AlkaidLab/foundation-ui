@@ -140,6 +140,7 @@ html[data-motion='reduced'] .m-clock *, html[data-motion='reduced'] .m-clock, ht
    the header) cannot reach the tiles, the banner or the window's edge. The inset from the content edge grows with the window (16 px compact, ≥ 24 px from 840 px expanded,
    48 px at most), steplessly; the clock's ink, not its box, sits on it (see [data-ink]). The date and the status line keep the same inset. */
 .m-dock { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); } /* a grid, not a flex column: the header's height is a track the dock resolves before its content, so the container units below are right in the first layout */
+.m-dock--full { grid-template-rows: auto; margin-block-end: 24px; }
 .m-dock__head { container: m-clock-head / size; min-height: min(calc(164px + 4vh), max(112px, 38vh)); --m-clock-inset: clamp(16px, calc(2vw + 8px), 48px); padding-inline: var(--m-clock-inset); overflow-x: clip; } /* clip: a wide tabular 1's empty advance may reach past the edge; the ink never does */
 /* the header is a grid of one column, not a flex column: in a flex column a size container's cqh is 0 (the clock then fell to its 28 px floor at 小, 中 and 大; only 特大, a grid, was sized) */
 .m-dock > .m-dock__head { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; row-gap: 4px; }
@@ -171,6 +172,7 @@ html[data-motion='reduced'] .m-clock *, html[data-motion='reduced'] .m-clock, ht
 /* a short window (a phone on its side, a small window): the date and the status line shrink to one tight pair, so the clock keeps the height and the first tile row stays on the first screen */
 @media (max-height: 479.98px) {
   .m-dock { gap: 8px; }
+  .m-dock--full { margin-block-end: 8px; }
   .m-dock__head { padding-block: 0; gap: 0; min-height: 48px; }
   .m-dock__head > .m-clock { --clock-text-h: 44px; }
   .m-dock__date { font: var(--m-title-medium); }
@@ -226,4 +228,5 @@ html[data-motion='reduced'] .m-clock *, html[data-motion='reduced'] .m-clock, ht
 @media (max-height: 519.98px) {
   .m-dclock { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); align-items: center; column-gap: 16px; max-height: none; flex: none; }
   .m-dclock__row { justify-content: center; }
+  .m-dclock > .m-item { grid-column: 1 / -1; }
 }

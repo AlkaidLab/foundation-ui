@@ -58,6 +58,8 @@ export default {
   "sizeL": "L",
   "sizeXL": "XL",
   "clockSeconds": "Sekundy",
+  "clockFullTiles": "Pokaż wszystkie kafelki",
+  "clockFullTilesHint": "Pod zegarem zostanie użyty pełny układ, w tym kafelki inne niż kwadratowe.",
   "clockNote": "Widoczne w układzie z dokiem na przeglądzie.",
   "density": "Gęstość",
   "densitySmaller": "Mniejsza",

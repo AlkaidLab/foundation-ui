@@ -52,6 +52,8 @@ export default
   "faceHanzi": "Caracteres",
   "clockSize": "Tamaño del reloj",
   "clockSeconds": "Segundos",
+  "clockFullTiles": "Mostrar todas las tarjetas",
+  "clockFullTilesHint": "Usa la distribución completa bajo el reloj, incluidas las tarjetas no cuadradas.",
   "clockNote": "Se muestra en el diseño de reloj del resumen.",
   "density": "Densidad",
   "densitySmaller": "Más pequeño",

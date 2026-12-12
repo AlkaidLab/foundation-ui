@@ -13,17 +13,16 @@ const awayMark = { leftAt: 0 }
 export function useDashGrid(D) {
   const { T, appearance, cardById, edit, hasDetailOf, layout, planSnap, sizeOf, smart, stacks, stacksOn, tall, windowClass } = D
   // a card boxed for a grid of `u` columns
-  // the 时钟 (dock) layout shows every tile at 方形 (S) whatever size it has in the overview (the saved sizes are not touched). It is the SAME tile as the overview's 方形: the same component with the same designed
-  // view (tiles/) or small view; the dock only places the square under the clock and scales it (dockScale in dashDock.js), it draws nothing of its own.
+  const dockLayout = computed(() => appearance.state.overview === 'dock')
+  const dockSquares = computed(() => dockLayout.value && !appearance.state.clockFullTiles)
   // ---- the grid in square units (round27-xl): a column is as wide as a 方形 is tall, the rows of the ladder are one column high, the strip rows are STRIP_PX; the columns follow the width and the density
   // in the dock, a short window (a phone on its side) takes the smaller density (a unit of 130 to 175 px) unless the person chose another: the tiles of a row are shorter, so a whole row stays on the first screen
-  const tileDensity = computed(() => { const d = appearance.state.tileDensity || 'standard'; return d === 'standard' && tall.value < 480 && appearance.state.overview === 'dock' ? 'smaller' : d })
+  const tileDensity = computed(() => { const d = appearance.state.tileDensity || 'standard'; return d === 'standard' && tall.value < 480 && dockSquares.value ? 'smaller' : d })
   const gridOf = (w) => columnsOf(w, tileDensity.value)
   const JOURNEY_PX = 200
   // the banner of the first pairing is as tall as its step, at least this
   const rowPxIn = (unit) => (cls) => (cls === 'unit' ? unit : cls === 'strip' ? STRIP_PX : JOURNEY_PX)
   const trackTemplate = (rows, unit) => rows.map((r) => (r.cls === 'unit' ? `${unit}px` : r.cls === 'strip' ? `${STRIP_PX}px` : `minmax(${JOURNEY_PX}px, auto)`)).join(' ')
-  const dockLayout = computed(() => appearance.state.overview === 'dock')
   // A card with no 方形 (its sizes start at 中 or 大, or it is a strip) cannot be drawn in the clock's square: the clock does not show it (the saved layout is not touched; the grid shows it). The ones whose design
   // has a square although the card's range does not say so are listed: 本次目标码率 (the slider in the square) and 快捷操作 (the 2 x 2 actions).
   const DOCK_SQUARE_DESIGNS = new Set(['live-bitrate', 'quick'])
@@ -51,7 +50,7 @@ export function useDashGrid(D) {
   }
   const sizeKeysOf = (c) => ALL_SIZE_KEYS.filter((k) => sizesOf(c.id, c, windowClass.value, tall.value).sizes[k])
   // a stack is drawn at one size every member offers in this window class: the one it was made at, else the largest below it (in the 时钟 layout every tile is a 方形, so a stack is one as far as its members offer it)
-  const stackSizeFor = (c) => { const common = commonSizes(c.stackMembers, windowClass.value, tall.value); if (dockLayout.value && common.includes('s')) return 's'; const order = ['s', 'm', 'l', 'xl', 'xlp']; const want = order.indexOf(c.stack.size); return [...common].reverse().find((k) => order.indexOf(k) <= want) || common[0] || 's' }
+  const stackSizeFor = (c) => { const common = commonSizes(c.stackMembers, windowClass.value, tall.value); if (dockSquares.value && common.includes('s')) return 's'; const order = ['s', 'm', 'l', 'xl', 'xlp']; const want = order.indexOf(c.stack.size); return [...common].reverse().find((k) => order.indexOf(k) <= want) || common[0] || 's' }
   // a tile that belongs with a stack and is in none: the purpose of one of its members, offered at the stack's size, not turned away before; the first in the catalogue's order
   const suggestFor = (st, members, size) => {
     if (!st.suggestions) return null
@@ -67,7 +66,7 @@ export function useDashGrid(D) {
   const boxFor = (card, u, lift = 0) => {
     if (card.kind === 'stack') { const key = stackSizeFor(card); return { ...card, ...boxIn(card, key, u), size: key, sizeKey: key, sizeKeys: commonSizes(card.stackMembers, windowClass.value, tall.value), suggestion: suggestFor(card.stack, card.stackMembers, key), stack: { ...card.stack, activeId: card.stack.members[card.stack.active], members: card.stackMembers.map((m) => ({ ...m, hasDetail: hasDetailOf(m), size: key, sizeKey: key, sizeKeys: [key] })) } } }
     const c = { ...card, hasDetail: hasDetailOf(card) }
-    if (dockLayout.value) return dockBox(c, u)
+    if (dockSquares.value) return dockBox(c, u)
     const key = drawnSize(c, c.fillSize || sizeOf(c.id), lift)
     return { ...c, ...boxIn(c, key, u), size: key, sizeKey: key, sizeKeys: sizeKeysOf(c) }
   }
@@ -127,5 +126,5 @@ export function useDashGrid(D) {
     window.removeEventListener('blur', onAway); window.removeEventListener('focus', onBack)
     for (const e of INPUTS) window.removeEventListener(e, onInput)
   })
-  Object.assign(D, { boxFor, boxIn, dockBox, dockLayout, hasSquare, gridOf, tileDensity, onStackFlags, onStackHover, setStackRotate, onStackRotate, onStackSuggest, rowPxIn, sizeKeysOf, stackSizeFor, trackTemplate })
+  Object.assign(D, { boxFor, boxIn, dockBox, dockLayout, dockSquares, hasSquare, gridOf, tileDensity, onStackFlags, onStackHover, setStackRotate, onStackRotate, onStackSuggest, rowPxIn, sizeKeysOf, stackSizeFor, trackTemplate })
 }

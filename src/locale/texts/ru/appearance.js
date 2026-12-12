@@ -52,6 +52,8 @@ export default
   "faceHanzi": "Иероглифы",
   "clockSize": "Размер часов",
   "clockSeconds": "Секунды",
+  "clockFullTiles": "Показывать все плитки",
+  "clockFullTilesHint": "Под часами используется полная раскладка, включая неквадратные плитки.",
   "clockNote": "Показывается в раскладке часов обзора.",
   "density": "Плотность",
   "densitySmaller": "Меньше",

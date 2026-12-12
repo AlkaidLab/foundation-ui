@@ -58,6 +58,8 @@ export default {
   "sizeL": "L",
   "sizeXL": "XL",
   "clockSeconds": "Секунди",
+  "clockFullTiles": "Показувати всі плитки",
+  "clockFullTilesHint": "Під годинником використовується повна розкладка, включно з неквадратними плитками.",
   "clockNote": "Показується у макеті з доком огляду.",
   "density": "Щільність",
   "densitySmaller": "Менша",

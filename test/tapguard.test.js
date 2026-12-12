@@ -116,7 +116,7 @@ function sheet() {
   }
   const allCards = ref(['hero', 'cpu', 'gpu'].map((id) => ({ id, title: id.toUpperCase(), available: true, group: 'host' })))
   const D = {
-    T: ref({ galSnack: 'Added: {name}', galUndo: 'Undo', hide: 'Hide', addCard: 'Add card' }), addable: ref([]), allCards, blocks: ref([]), boxIn: () => ({}), dockBox: () => ({}), dockLayout: ref(false), edit: ref(true), grid: ref(null),
+    T: ref({ galSnack: 'Added: {name}', galUndo: 'Undo', hide: 'Hide', addCard: 'Add card' }), addable: ref([]), allCards, blocks: ref([]), boxIn: () => ({}), dockBox: () => ({}), dockSquares: ref(false), edit: ref(true), grid: ref(null),
     gridOf: () => ({ unit: 100 }), hasDetailOf: () => false, layout, planMoving: ref(false), resizing: ref(false), root: ref(null), rowPxIn: () => () => 100, shownIds: computed(() => visible.value),
     sizeKeysOf: () => ['s'], stacks: {}, tall: ref(false), units: ref(8), width: ref(1200), windowClass: ref('expanded'), sel: ref(''),
   }
@@ -221,7 +221,7 @@ function galleryAt(width, windowClass) {
   const cards = ['cpu', 'hero', 'table', 'apps'].filter((id) => CARD_META[id]).map((id) => ({ ...CARD_META[id], id, title: id, available: true }))
   const boxIn = (c, key, u) => { const k = SIZE_UNITS[key] || SIZE_UNITS.s; return { span: Math.min(k[0], u), rows: k[1], cls: 'unit', max: Math.min(k[0], u) } }
   const D = {
-    T: ref({}), addable: ref([]), allCards: ref(cards), blocks: ref([]), boxIn, dockBox: () => ({}), dockLayout: ref(false), edit: ref(true), grid: ref(null), gridOf: (w) => columnsOf(w, 'standard'), hasDetailOf: () => false,
+    T: ref({}), addable: ref([]), allCards: ref(cards), blocks: ref([]), boxIn, dockBox: () => ({}), dockSquares: ref(false), edit: ref(true), grid: ref(null), gridOf: (w) => columnsOf(w, 'standard'), hasDetailOf: () => false,
     layout: {}, planMoving: ref(false), resizing: ref(false), root: ref(null), rowPxIn: (unit) => (cls) => (cls === 'unit' ? unit : 56), shownIds: computed(() => []), sizeKeysOf: (c) => ALL_SIZE_KEYS.filter((k) => sizesOf(c.id, c, windowClass, Infinity).sizes[k]),
     stacks: {}, tall: ref(false), units: ref(g.columns), width: ref(width), windowClass: ref(windowClass), sel: ref(''),
   }

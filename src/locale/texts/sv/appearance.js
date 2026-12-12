@@ -58,6 +58,8 @@ export default {
   "sizeL": "L",
   "sizeXL": "XL",
   "clockSeconds": "Sekunder",
+  "clockFullTiles": "Visa alla paneler",
+  "clockFullTilesHint": "Använder den fullständiga layouten under klockan, även för paneler som inte är kvadratiska.",
   "clockNote": "Visas i översiktens docklayout.",
   "density": "Densitet",
   "densitySmaller": "Mindre",

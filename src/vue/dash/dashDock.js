@@ -11,7 +11,7 @@ import { freezeBase } from '../homeFreeze.js'
 
 /** dashDock: one part of the home overview's setup (MHomeDash.vue); D is the shared scope of the parts, in the order they are made. */
 export function useDashDock(D) {
-  const { T, allCards, appearance, boxFor, cardById, dockLayout, edit, emit, ghostCards, gridOf, layout, mode, plan, priority, props, replan, rowPxIn, smart, tall, trackTemplate, usage, visibleCards, wide, width, windowClass } = D
+  const { T, allCards, appearance, boxFor, cardById, dockLayout, dockSquares, edit, emit, ghostCards, gridOf, layout, mode, plan, priority, props, replan, rowPxIn, smart, tall, trackTemplate, usage, visibleCards, wide, width, windowClass } = D
   // ---- sections: from 2560 css px or wider than 2.1 : 1 the overview is a row of sections, each its own grid of at most 1000 px
   const rootTop = ref(140)
   // where the grid starts in the window (below the banner), measured: the free height of the smart overview is what is left under it
@@ -167,8 +167,7 @@ export function useDashDock(D) {
     if (typeof window !== 'undefined') (window.__m3eFit ||= {})[key] = { w, units: f.units, trace: f.trace }
     return { key, units: f.units, unit: grid.unit, boxed, packed, natural: heightOf(packed, rowPxIn(grid.unit), UNIT_GAP), template: trackTemplate(packed.rows, grid.unit), ratio: f.ratio }
   }
-  // ---- the dock: not the default. A big clock with the date and a short status line in the upper area, every tile in ONE row along the bottom, scrolling sideways when they do not fit.
-  // The tiles keep the one size standard (S, M, L, XL: the same boxes as in the grid); editing shows the grid, where the arrangement is made.
+  // Clock mode shows either a grid of squares or the regular overview layout below the clock.
   const dockOn = computed(() => dockLayout.value && !edit.value)
   const clockNow = ref(Date.now())
   let clockTimer = 0
@@ -189,7 +188,7 @@ export function useDashDock(D) {
   // The dock's last row is completed with more real tiles of the catalogue at their standard size (smart mode: the ones that have data, in the order of the state, as the grid fills its holes; never a
   // stretched tile): no row ends with empty cells beside it while the catalogue has a tile to put there.
   const dockCards = computed(() => {
-    if (!dockOn.value) return []
+    if (!dockOn.value || !dockSquares.value) return []
     const list = visibleCards.value.filter((c) => D.hasSquare(c)).map((c) => boxFor(c, 8))
     if (!smart.value) return list
     const need = missingInRow(list.length, dockGrid.value.columns)
@@ -328,7 +327,7 @@ export function useDashDock(D) {
     if (p.rows > 1 && b.unit && (b.packed.rows || []).slice(p.row, p.row + p.rows).every((r) => r.cls === 'unit')) { st.alignSelf = 'start'; st.height = `${p.rows * b.unit + (p.rows - 1) * UNIT_GAP}px` }
     return st
   }
-  watch([blocks, width, tall], async () => { await nextTick(); measureTop() }, { flush: 'post' })
+  watch([blocks, width, tall, dockOn, dockHeadMin], async () => { await nextTick(); measureTop() }, { flush: 'post' })
   // the grid is as wide as its columns of the fixed unit and sits in the middle of the pane
   const blockStyle = (b) => (b.unit ? { flex: '0 1 auto', width: `${gridWidthOf(b.units, b.unit)}px`, maxWidth: '100%' } : b.width ? { width: `${b.width}px`, maxWidth: '100%' } : undefined)
   const reasonOf = (id) => { const r = plan.value.reasons[id]; return r ? String(T.value[r.key] || '').replace('{n}', r.vars?.n ?? '') : '' }
@@ -343,7 +342,7 @@ export function useDashDock(D) {
   let lastShown = []
   watch(blocks, (list) => { if (!edit.value) lastShown = list.flatMap((b) => b.boxed).filter((c) => !c.ghost).map((c) => ({ id: c.id, size: c.sizeKey })) }, { immediate: true, flush: 'sync' })
   // the sizes are the ones drawn (the smart plan lifts a tile a size where a row is short), so editing starts from the page as it was
-  const withFill = (base) => freezeBase(base, lastShown, (id) => cardById.value.has(id), dockLayout.value)
+  const withFill = (base) => freezeBase(base, lastShown, (id) => cardById.value.has(id), dockSquares.value)
   watch(edit, (on) => {
     if (on) { editRaw = JSON.stringify(layout.state); if (appearance.state.smartTiles && layout.state.mode === 'smart') layout.freeze(withFill(D.seenPlan && Date.now() - D.flushedAt < 1500 ? D.seenPlan : plan.value)); D.seenPlan = null; editSnap = layoutKey(); return }
     if (appearance.state.smartTiles && layoutKey() !== editSnap) { appearance.set({ smartTiles: false }); return }

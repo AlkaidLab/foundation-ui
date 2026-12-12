@@ -48,6 +48,8 @@ export default
   "faceHanzi": "Sinogrammes",
   "clockSize": "Taille de l'horloge",
   "clockSeconds": "Secondes",
+  "clockFullTiles": "Afficher toutes les tuiles",
+  "clockFullTilesHint": "Utilise la disposition complète sous l’horloge, y compris les tuiles non carrées.",
   "clockNote": "Affichée dans la disposition horloge de l'aperçu.",
   "density": "Densité",
   "densitySmaller": "Plus petit",

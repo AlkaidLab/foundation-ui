@@ -58,6 +58,8 @@ export default {
   "sizeL": "L",
   "sizeXL": "XL",
   "clockSeconds": "Sekundy",
+  "clockFullTiles": "Zobrazit všechny dlaždice",
+  "clockFullTilesHint": "Pod hodinami se zobrazí úplné rozložení včetně dlaždic, které nejsou čtvercové.",
   "clockNote": "Zobrazuje se v rozložení s dokem přehledu.",
   "density": "Hustota",
   "densitySmaller": "Menší",

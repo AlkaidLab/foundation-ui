@@ -14,7 +14,7 @@ export function useDashStacks(D) {
   if (props.layoutStore) attachHostLayout({ layout, stacks, store: props.layoutStore, storageKey: props.storageKey })
   // the overview shows a stack where its first member stands; the others are inside it. A stack with fewer than two members on the page is its tile again (the other is hidden or gone).
   const withStacks = (list) => {
-    if (!stacksOn || D.dockLayout.value) return list
+    if (!stacksOn || D.dockSquares.value) return list
     const byId = new Map(list.map((c) => [c.id, c])); const out = []; const done = new Set()
     for (const c of list) {
       const sid = stacks.of(c.id)

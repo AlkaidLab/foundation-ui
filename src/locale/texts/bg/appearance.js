@@ -58,6 +58,8 @@ export default {
   "sizeL": "L",
   "sizeXL": "XL",
   "clockSeconds": "Секунди",
+  "clockFullTiles": "Показване на всички плочки",
+  "clockFullTilesHint": "Под часовника се показва пълната подредба, включително неквадратните плочки.",
   "clockNote": "Показва се при изгледа с док на общия преглед.",
   "density": "Плътност",
   "densitySmaller": "По-малка",

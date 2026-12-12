@@ -58,6 +58,8 @@ export default {
   "sizeL": "L",
   "sizeXL": "XL",
   "clockSeconds": "Seconds",
+  "clockFullTiles": "Show full tiles",
+  "clockFullTilesHint": "Use the full tile layout below the clock, including non-square tiles.",
   "clockNote": "Shown in the dock layout of the overview.",
   "density": "Density",
   "densitySmaller": "Smaller",

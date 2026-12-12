@@ -52,6 +52,8 @@ export default
   "faceHanzi": "한자",
   "clockSize": "시계 크기",
   "clockSeconds": "초",
+  "clockFullTiles": "전체 타일 표시",
+  "clockFullTilesHint": "시계 아래에 정사각형이 아닌 타일도 포함한 전체 배치를 표시합니다.",
   "clockNote": "개요의 시계 레이아웃에 표시됩니다.",
   "density": "밀도",
   "densitySmaller": "더 작게",

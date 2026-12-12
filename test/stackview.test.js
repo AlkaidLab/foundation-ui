@@ -37,7 +37,7 @@ test('in the card view and the overview: a stack is a card of its own kind, one 
   assert.match(read('src/vue/MDashCardView.vue'), /<MDashStack v-if="card\.kind === 'stack'"/)
   const d = readDash()
   assert.match(d, /const stacksOn = stacksEnabled\(\)/)
-  assert.match(d, /const withStacks = \(list\) => \{\n\s+if \(!stacksOn \|\| D\.dockLayout\.value\) return list/)
+  assert.match(d, /const withStacks = \(list\) => \{\n\s+if \(!stacksOn \|\| D\.dockSquares\.value\) return list/)
   assert.match(d, /if \(card\.kind === 'stack'\) \{ const key = stackSizeFor\(card\)/)
   assert.match(d, /commonSizes\(c\.stackMembers, windowClass\.value, tall\.value\)/)
   assert.match(d, /const visibleCards = computed\(\(\) => withStacks\(visibleCardsRaw\.value\)\)/)

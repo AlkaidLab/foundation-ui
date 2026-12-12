@@ -58,6 +58,8 @@ export default {
   "sizeL": "L",
   "sizeXL": "XL",
   "clockSeconds": "Segundos",
+  "clockFullTiles": "Mostrar todos os mosaicos",
+  "clockFullTilesHint": "Usa a disposição completa abaixo do relógio, incluindo os mosaicos não quadrados.",
   "clockNote": "Mostrado na disposição com doca da visão geral.",
   "density": "Densidade",
   "densitySmaller": "Menor",

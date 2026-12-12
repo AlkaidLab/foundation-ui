@@ -320,6 +320,7 @@ const applyUrl = () => ap.set({ background: 'wallpaper', source: 'url', url: url
         <h4>{{ T.clockAlign }}</h4>
         <MSeg block :model-value="s.clockAlign" :label="T.clockAlign" :options="alignOpts" @update:model-value="(v) => ap.set({ clockAlign: v })" />
         <MSwitchItem class="m-ap__seconds" :model-value="s.clockSeconds" :title="T.clockSeconds" @update:model-value="(v) => ap.set({ clockSeconds: v })" />
+        <MSwitchItem :model-value="s.clockFullTiles" :title="T.clockFullTiles" :text="T.clockFullTilesHint" @update:model-value="(v) => ap.set({ clockFullTiles: v })" />
       </template>
       <h4>{{ T.density }}</h4>
       <MSeg block :model-value="s.tileDensity" :label="T.density" :options="tileDensities" @update:model-value="(v) => ap.set({ tileDensity: v })" />

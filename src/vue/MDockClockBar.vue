@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import MDockClock from './MDockClock.vue'
+import MSwitchItem from './MSwitchItem.vue'
 import { CLOCK_ALIGNS, CLOCK_FACES, clockSizesOffered, effectiveClockSize } from '../appearance/appearance.js'
 import { appearanceTexts } from './appearanceTexts.js'
 
@@ -44,5 +45,6 @@ const aligns = computed(() => CLOCK_ALIGNS.map((a) => [a, T.value[`align${a[0].t
       <div class="m-dclock__group"><span :id="`${uid}-align`" class="m-dclock__label">{{ T.clockAlign }}</span>
         <span class="m-dsize m-dedit__layout m-dedit__align" role="radiogroup" :aria-labelledby="`${uid}-align`"><button v-for="[a, label] in aligns" :key="a" type="button" role="radio" :aria-checked="s.clockAlign === a" :class="{ 'is-on': s.clockAlign === a }" :data-clock-align="a" @click="appearance.set({ clockAlign: a })">{{ label }}</button></span></div>
     </div>
+    <MSwitchItem :model-value="s.clockFullTiles" :title="T.clockFullTiles" :text="T.clockFullTilesHint" @update:model-value="(v) => appearance.set({ clockFullTiles: v })" />
   </section>
 </template>

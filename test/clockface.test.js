@@ -19,7 +19,7 @@ test('every dock tile is the one design square, scaled as a whole to the column;
   assert.match(source, /class="m-dock__face" :data-scaled="dockScale\.k !== 1 \? '' : undefined" :style="\{ width: `\$\{dockScale\.design\}px`, height: `\$\{dockScale\.design\}px`, \.\.\.\(dockScale\.k !== 1 \? \{ '--m-face-k': dockScale\.k, transform: `scale\(\$\{dockScale\.k\}\)` \} : \{\}\) \}"/)
   assert.match(read('src/css/dash.css'), /\.m-dock__face \{ display: flex; flex: none; transform-origin: 0 0; \}/)
   // the box of a dock tile never asks for the person's size: dockBox is chosen before drawnSize/sizeOf
-  assert.match(source, /if \(dockLayout\.value\) return dockBox\(c, u\)\n\s+const key = drawnSize/)
+  assert.match(source, /if \(dockSquares\.value\) return dockBox\(c, u\)\n\s+const key = drawnSize/)
 })
 
 test('the design square is always the standard unit (a denser or looser window scales it), and a phone column is at most 1.35 times it', () => {
