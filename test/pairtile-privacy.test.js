@@ -41,7 +41,7 @@ test('the pairing actions have clear Chinese and English labels', () => {
   for (const locale of TEXT_CODES) assert.ok(catalogueTexts(locale).pairGetQr, locale)
 })
 
-test('the button requests a code once, then the expired code is replaced by refresh', async () => {
+test('only a visible, ready QR code gets the light plate, and an expired code can be refreshed', async () => {
   const makeNode = (type, text = '') => ({ type, text, props: {}, children: [], parent: null, addEventListener() {}, removeEventListener() {}, tagName: type.toUpperCase() })
   const renderer = createRenderer({
     createElement: (type) => makeNode(type), createText: (text) => makeNode('#text', text), createComment: (text) => makeNode('#comment', text),
@@ -60,18 +60,24 @@ test('the button requests a code once, then the expired code is replaced by refr
     onAct: (action) => actions.push(action),
   }) })
   const find = (node, test) => test(node) ? node : node.children.map((child) => find(child, test)).find(Boolean)
+  const hasCodePlate = () => !!find(root, (node) => node.props.class === 'm-b2pair__qr has-code')
   app.mount(root)
   try {
     assert.deepEqual(actions, [])
+    assert.equal(hasCodePlate(), false)
     find(root, (node) => node.type === 'button' && node.props.class === 'm-b2pair__action').props.onClick({ stopPropagation() {} })
     await nextTick()
     assert.deepEqual(actions, [{ type: 'pair-qr-begin' }])
+    assert.equal(hasCodePlate(), false)
     qr.state = 'ready'; qr.image = 'data:image/png;base64,c2VjcmV0'
     await nextTick()
     assert.ok(find(root, (node) => node.type === 'img' && node.props.src === qr.image))
+    assert.equal(hasCodePlate(), true)
     assert.equal(find(root, (node) => node.type === 'button' && node.props.class === 'm-b2pair__action'), undefined)
-    qr.state = 'expired'; qr.image = ''
+    qr.state = 'expired'
     await nextTick()
+    assert.equal(hasCodePlate(), false)
+    assert.equal(find(root, (node) => node.type === 'img'), undefined)
     find(root, (node) => node.type === 'button' && node.props.class === 'm-b2pair__action').props.onClick({ stopPropagation() {} })
     assert.deepEqual(actions.at(-1), { type: 'pair-qr-begin', value: true })
   } finally {

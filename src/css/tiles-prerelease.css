@@ -142,11 +142,7 @@
 .m-tile[data-size='s']:has(.m-tile__corner > .m-icon) > .m-tile__head > .m-icon { display: none; }
 .m-tile[data-size='s']:has(.m-tile__corner) > .m-tile__head > span { white-space: normal; overflow: visible; text-overflow: clip; text-wrap: balance; line-height: 16px; overflow-wrap: anywhere; }
 
-/* 配对 at two cells: the QR code on a light plate tinted by the theme (a code needs dark modules on a light ground, so the plate stays light, but it is not a white block), and beside it the name with the count under it,
-   one field and one button in a row, in the type and colours of every other tile (14 px strong, the tile's inner fill, the tonal button). */
-.m-b2pair__qr { background: var(--md-sys-color-surface-container-lowest); }
-html[data-bs-theme='dark'] .m-b2pair__qr, html[data-theme='dark'] .m-b2pair__qr, html.dark .m-b2pair__qr { background: var(--md-sys-color-inverse-surface); }
-.m-b2pair__qr > img { mix-blend-mode: multiply; }
+/* 配对 at two cells: the name and count above a row with a PIN field and a tonal button. */
 .m-b2pair__side { gap: 0; justify-content: space-between; }
 .m-b2pair__count { margin-top: -2px; font: var(--m-tile-text-12); color: var(--tile-text-2, var(--md-sys-color-on-surface-variant)); white-space: nowrap; }
 .m-b2pair__row { display: flex; align-items: center; gap: 8px; min-width: 0; }

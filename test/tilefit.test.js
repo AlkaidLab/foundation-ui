@@ -227,8 +227,10 @@ test('配对 at two cells: one input and one tonal button in the tile\'s own typ
   assert.match(v, /m-b2__btn is-tonal m-b2pair__go/)
   assert.match(v, /m-b2pair__count/)
   assert.doesNotMatch(v, /MField/)
-  const c = css('tiles-prerelease.css')
-  assert.match(c, /\.m-b2pair__qr \{ background: var\(--md-sys-color-surface-container-lowest\); \}/)
+  const c = css('tiles-b2.css')
+  assert.match(c, /\.m-b2pair__qr \{[^}]*background: var\(--cal-inner\); color: var\(--md-sys-color-on-surface\)/)
+  assert.match(c, /\.m-b2pair__qr\.has-code \{ background: var\(--md-sys-color-surface-container-lowest\); \}/)
+  assert.match(c, /\.m-b2pair__qr\.has-code \{ background: var\(--md-sys-color-inverse-surface\); \}/)
   assert.doesNotMatch(c, /\.m-b2pair__qr \{[^}]*#fff/)
 })
 
