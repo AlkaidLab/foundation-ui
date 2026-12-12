@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, provide, ref } from 'vue'
+import { computed, nextTick, provide, ref, watch } from 'vue'
 import MPage from './MPage.vue'
 import MSection from './MSection.vue'
 import MGroup from './MGroup.vue'
@@ -7,6 +7,8 @@ import MItem from './MItem.vue'
 import MIcon from './MIcon.vue'
 import MSeg from './MSeg.vue'
 import MNotice from './MNotice.vue'
+import { parseRecords } from '../diagnostics/adapters.js'
+import { recordsToRows } from '../diagnostics/record.js'
 import MLogViewer from './MLogViewer.vue'
 import MErrorCentre from './MErrorCentre.vue'
 import MDiagExport from './MDiagExport.vue'
@@ -50,12 +52,17 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:live', 'open', 'go', 'copied'])
 const T = computed(() => diagnosticsTexts(props.locale, props.texts))
-const rows = ref([])
+// The overview needs the error list and the summary, but not the viewer's filters, charts and DOM.
+const parsed = computed(() => props.records ?? parseRecords(props.text))
+const rows = computed(() => recordsToRows(parsed.value))
 // when the log was last read: the page's "updated" stamp
 const readAt = ref(0)
+watch(rows, () => { readAt.value = Date.now() }, { immediate: true })
 const viewer = ref(null)
 const exportOpen = ref(false)
 const tab = ref('overview')
+const visited = ref(false)
+watch(tab, (value) => { if (value === 'log') visited.value = true })
 const tabs = computed(() => [{ value: 'overview', label: T.value.tabOverview, icon: 'stethoscope' }, { value: 'log', label: T.value.tabLog, icon: 'terminal' }])
 const copied = ref(false)
 const has = (id) => typeof props.commands?.[id] === 'function'
@@ -120,7 +127,7 @@ function showRow(id) { tab.value = 'log'; nextTick(() => viewer.value?.jumpTo(id
       <MSection :title="T.errors"><MErrorCentre :rows="rows" :locale="locale" :texts="texts" @show="showRow" @go="(p) => emit('go', p)" @open="(u) => emit('open', u)" /></MSection>
     </div>
 
-    <div v-show="tab === 'log'" class="m-diag__log"><MLogViewer ref="viewer" fill :text="text" :records="records" :live="live" :locale="locale" :texts="texts" :stats-for="statsFor" :loading="logLoading" @update:live="(v) => emit('update:live', v)" @rows="(r) => { rows = r; readAt = Date.now() }" /></div>
+    <div v-if="visited" v-show="tab === 'log'" class="m-diag__log"><MLogViewer ref="viewer" fill :records="parsed" :prepared-rows="rows" :live="live" :locale="locale" :texts="texts" :stats-for="statsFor" :loading="logLoading" @update:live="(v) => emit('update:live', v)" /></div>
     <slot name="tools" />
 
     <MDiagExport v-model="exportOpen" :collect="collect" :save="save" :host-names="hostNames" :client-names="clientNames" :locale="locale" :texts="texts" :close-label="closeLabel" :panel="panel" :product="product" />

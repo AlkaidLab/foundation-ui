@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted } from 'vue'
+import { useTileFit } from './fitTiles.js'
 
 // Fit-to-room for the values of a tile (fs52-tiles-real-fit). A value that is wider than the room its tile gives it (`3840×2160`, `2160p`, `home.sky-hua.xyz`, `Moonlight macOS Enhanced`) is not cut with an
 // ellipsis: its font shrinks to fit, down to 60 %, and below that it wraps (`data-fit-wrap`, tilefit.css). The text of the person's host decides the width, so the tile reads it as it is drawn.
@@ -41,16 +41,10 @@ export function fitElement(el) {
 
 /** Fits every value of the tiles under `rootRef` after it is drawn, when a tile or the window changes size, and when a value changes (one pass per frame). */
 export function useFitText(rootRef) {
-  let raf = 0, ro = null, mo = null
-  const seen = new WeakSet()
-  // every tile is observed on its own box (a tile can change size while the grid does not: the plan gives it another size, a neighbour is added), and a font that arrives late changes every width: one more pass
-  const pass = () => { raf = 0; const root = rootRef.value; if (!root) return; for (const el of root.querySelectorAll(FIT_SELECTOR)) { const t = el.closest('.m-tile, .m-dcard, .m-dsmall'); if (t && ro && !seen.has(t)) { seen.add(t); ro.observe(t) } fitElement(el) }; for (const el of root.querySelectorAll('[data-fit-detail]')) fitDetail(el) }
-  const queue = () => { if (!raf) raf = requestAnimationFrame(pass) }
-  onMounted(() => {
-    queue()
-    if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(queue); ro.observe(rootRef.value) }
-    if (typeof MutationObserver !== 'undefined') { mo = new MutationObserver(queue); mo.observe(rootRef.value, { childList: true, characterData: true, subtree: true }) }
-    if (typeof document !== 'undefined' && document.fonts) { document.fonts.ready?.then(queue); document.fonts.addEventListener?.('loadingdone', queue) }
+  useTileFit(rootRef, (roots) => {
+    for (const root of roots) {
+      for (const el of root.querySelectorAll(FIT_SELECTOR)) fitElement(el)
+      for (const el of root.querySelectorAll('[data-fit-detail]')) fitDetail(el)
+    }
   })
-  onBeforeUnmount(() => { ro?.disconnect(); mo?.disconnect(); if (typeof document !== 'undefined') document.fonts?.removeEventListener?.('loadingdone', queue); if (raf) cancelAnimationFrame(raf) })
 }

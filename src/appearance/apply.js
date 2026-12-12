@@ -313,7 +313,7 @@ export function applyInterfaceLook(root, s) {
  * load in time leaves the solid background and the brand seed. Returns 'solid' | 'wallpaper' | 'failed'.
  * Auto picks the picture of the window's shape (with hysteresis, see wallpaper.js) and cross-fades when a resize changes the pick.
  */
-export async function applyAppearance(root, s, { file = '', timeout = 8000 } = {}) {
+export async function applyAppearance(root, s, { file = '', timeout = 8000, initial = false } = {}) {
   const mine = ++seq
   lastState = s; lastFile = file
   root.dataset.motion = s.motion || 'full'
@@ -326,7 +326,8 @@ export async function applyAppearance(root, s, { file = '', timeout = 8000 } = {
   if (url === 'auto') { const shape = panelShape(); autoId = autoPick(autoId, shape.width, shape.height); picture = WALLPAPERS[autoId]; url = picture.url }
   else { autoId = null; picture = Object.values(WALLPAPERS).find((p) => p.url === url) || null }
   if (typeof window !== 'undefined' && !resizeBound) { window.addEventListener('resize', onResize); resizeBound = true }
-  const theming = () => { if (root.classList.contains('m-theme-fade')) return; root.classList.add('m-theming'); setTimeout(() => root.classList.remove('m-theming'), 800) } // a change of colours only holds the transitions itself
+  // Startup already fades the wallpaper layer. Do not animate the colours of every descendant too.
+  const theming = () => { if (initial || root.classList.contains('m-theme-fade')) return; root.classList.add('m-theming'); setTimeout(() => root.classList.remove('m-theming'), 800) } // a change of colours only holds the transitions itself
   const solid = (state) => {
     theming()
     root.classList.remove('m-has-wallpaper'); root.style.removeProperty('--m-wallpaper')

@@ -22,10 +22,24 @@ export function createHistory(storage = globalThis.localStorage, key = 'foundati
   }
   const saved = read()
   const samples = {}
+  // Both the catalogue and its sheets read these on each live tick. Keep only this host’s last snapshot.
+  let previous, hour, summary
+  function logSummary(text, now = Date.now()) {
+    const bucket = Math.floor(now / 3600000)
+    if (!summary || previous !== text || bucket !== hour) {
+      summary = {
+        days: summary && previous === text ? summary.days : logDays(text),
+        hourly: errorsByHour(text, now, 24),
+      }
+      previous = text
+      hour = bucket
+    }
+    return summary
+  }
   let open = null
   const save = () => { try { storage?.setItem(key, JSON.stringify({ sessions: saved.sessions.slice(-200), days: saved.days })) } catch { /* storage unavailable: the history stays in memory */ } }
   return {
-    samples,
+    samples, logSummary,
     sessions: saved.sessions,
     days: saved.days,
     /** One sample of a named series (cpu, gpu, mem, bitrate, fps, latency, loss, dropped). */

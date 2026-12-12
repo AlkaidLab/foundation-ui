@@ -15,3 +15,4 @@ export {
 export {
   HOST_TEXT_ADAPTER_ID, PANEL_ADAPTER_ID, adapterById, findRecordSessions, hostTextAdapter, listAdapters, panelJsonAdapter, parseHostText, parsePanelLogs, parseRecords, registerAdapter,
 } from './adapters.js'
+export { createLogTail } from './tail.js'

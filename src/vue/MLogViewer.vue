@@ -18,6 +18,7 @@ const props = defineProps({
   text: { type: String, default: '' },
   /** normalized records, when the product already merged several sources; otherwise text is parsed */
   records: { type: Array, default: null },
+  preparedRows: { type: Array, default: null },
   live: { type: Boolean, default: false },
   locale: { type: String, default: 'en' },
   texts: { type: Object, default: null },
@@ -56,7 +57,7 @@ const copiedKind = ref('')
 const scroller = ref(null)
 
 const parsed = computed(() => (Array.isArray(props.records) ? props.records : parseRecords(props.text)))
-const rows = computed(() => recordsToRows(parsed.value))
+const rows = computed(() => props.preparedRows ?? recordsToRows(parsed.value))
 const sessions = computed(() => findSessions(rows.value))
 watch(rows, (r) => emit('rows', r), { immediate: true })
 const counts = computed(() => levelCounts(rows.value))

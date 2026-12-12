@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUpdated, onBeforeUnmount } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import MIcon from './MIcon.vue'
 import { compactNeeded } from './coverFit.js'
 
@@ -22,10 +22,20 @@ const props = defineProps({
 const emit = defineEmits(['select', 'context', 'reorder', 'image-error', 'action'])
 
 const root = ref(null)
-// One pass over every card: the width the row needs with its labels (the buttons do not shrink) against the room the card gives it. Per card: a running card has three actions and goes icon-only first, the others keep their labels while those fit. All the writes first and all the reads
-// after, so the pass is one layout, not one per card. Runs on mount, when the grid is resized (window, sidebar, columns), when the items change and when fonts arrive.
+// Columns share a width. Measure one example per distinct action row, including a
+// running app outside the viewport. Avoid forcing layout of every deferred cover.
+const compact = ref(false)
+const samples = computed(() => {
+  const rows = new Map()
+  for (const item of props.items) {
+    if (!item.actions?.length) continue
+    const key = JSON.stringify(item.actions.map(({ icon, label }) => [icon, label]))
+    if (!rows.has(key)) rows.set(key, item.id)
+  }
+  return new Set(rows.values())
+})
 function fit() {
-  const bars = root.value ? [...root.value.querySelectorAll('.m-cover__actions')] : []
+  const bars = root.value ? [...root.value.querySelectorAll('.m-cover__actions[data-measure]')] : []
   for (const bar of bars) bar.removeAttribute('data-compact')
   const need = bars.map((bar) => {
     const kids = [...bar.children]
@@ -35,12 +45,9 @@ function fit() {
     return compactNeeded(kids.map((kid) => kid.getBoundingClientRect().width), gap, room)
   })
   // one look per grid: if any card cannot fit its labels, every card shows icons only
-  const anyCompact = need.some(Boolean)
-  bars.forEach((bar) => {
-    const compact = anyCompact
-    if (compact) bar.setAttribute('data-compact', '')
-    for (const kid of bar.children) { const label = kid.querySelector('span')?.textContent?.trim(); if (compact && label) kid.setAttribute('data-tip', label); else kid.removeAttribute('data-tip') }
-  })
+  compact.value = need.some(Boolean)
+  // Restore the measured row even when the reactive value did not change.
+  if (compact.value) for (const bar of bars) bar.setAttribute('data-compact', '')
 }
 let frame = 0
 const schedule = () => { if (!frame && typeof requestAnimationFrame === 'function') frame = requestAnimationFrame(() => { frame = 0; fit() }) }
@@ -51,11 +58,13 @@ onMounted(() => {
   document.fonts?.ready?.then(schedule)
 })
 onBeforeUnmount(() => { observer?.disconnect(); if (frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(frame) })
-onUpdated(schedule)
+// Drag highlights and selection changes do not alter the required width.
+watch([samples, () => !!props.selected, () => props.min], schedule, { flush: 'post' })
 
 const dragging = ref(null)
 const over = ref(null)
-const isSelected = (item) => !!props.selected && props.selected.includes(item.id)
+const selection = computed(() => new Set(props.selected))
+const isSelected = (item) => selection.value.has(item.id)
 function onKey(event, item, index) {
   if (!props.reorderable || !event.altKey) return
   const step = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : 0
@@ -80,7 +89,7 @@ const monoOf = (item) => {
 </script>
 
 <template>
-  <ul ref="root" class="m-cover-grid" :class="{ 'is-selecting': !!selected }" :style="{ '--m-cover-min': `${min}px`, '--m-cover-ratio': ratio }">
+  <ul ref="root" class="m-cover-grid" :class="{ 'is-selecting': !!selected, 'is-large': items.length > 100 }" :style="{ '--m-cover-min': `${min}px`, '--m-cover-ratio': ratio }">
     <li
       v-for="(item, index) in items"
       :key="item.id"
@@ -102,8 +111,8 @@ const monoOf = (item) => {
           <span v-if="selected" class="m-cover__check" aria-hidden="true"><MIcon :name="isSelected(item) ? 'check_circle' : 'radio_button_unchecked'" :fill="isSelected(item)" /></span>
           <span v-if="item.running" class="m-cover__live"><i aria-hidden="true" />{{ runningLabel }}</span>
           <slot name="badge" :item="item" />
-          <span v-if="item.actions?.length && !selected" class="m-cover__actions">
-            <button v-for="a in item.actions" :key="a.id" type="button" class="m-cover__act" :aria-label="`${a.label}: ${item.title}`" @click="emit('action', { id: a.id, item, event: $event })"><MIcon :name="a.icon" /><span>{{ a.label }}</span></button>
+          <span v-if="item.actions?.length && !selected" class="m-cover__actions" :data-measure="samples.has(item.id) ? '' : null" :data-compact="compact ? '' : null">
+            <button v-for="a in item.actions" :key="a.id" type="button" class="m-cover__act" :data-tip="compact ? a.label : null" :aria-label="`${a.label}: ${item.title}`" @click="emit('action', { id: a.id, item, event: $event })"><MIcon :name="a.icon" /><span>{{ a.label }}</span></button>
           </span>
         </div>
         <button

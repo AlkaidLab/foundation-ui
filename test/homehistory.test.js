@@ -48,3 +48,17 @@ test('minutes per day and errors per hour come from the host log lines', () => {
 test('recent applications: newest first, each once', () => {
   assert.deepEqual(recentApps([{ app: 'A', end: 1 }, { app: 'B', end: 2 }, { app: 'A', end: 3 }, { app: '', end: 4 }]).map((r) => r.app), ['A', 'B'])
 })
+
+test('catalogue and sheets share one snapshot per host, hour and log', () => {
+  const h = createHistory(null)
+  const log = '[2026-10-18 10:30:00.000]: Error: test'
+  const now = new Date(2026, 9, 18, 10, 31).getTime()
+  const initial = h.logSummary(log, now)
+  assert.equal(initial.hourly.errors.at(-1), 1)
+  assert.equal(h.logSummary(log, now + 3000), initial)
+  const later = h.logSummary(log, now + 3600000)
+  assert.equal(later.days, initial.days)
+  assert.equal(later.hourly.errors.at(-2), 1)
+  assert.equal(h.logSummary('', now).hourly.total, 0)
+  assert.notEqual(createHistory(null).logSummary(log, now), initial)
+})
