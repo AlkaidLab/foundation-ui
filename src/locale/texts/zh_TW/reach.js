@@ -19,14 +19,14 @@ export default {
   },
   "paths": {
     "public": "公網",
-    "mesh": "組網"
+    "mesh": "組網網卡"
   },
   "verdicts": {
     "verified": "已驗證",
     "likely": "很可能可連",
     "unknown": "無法確定",
     "unreachable": "連不上",
-    "none": "沒有組網"
+    "none": "未偵測到"
   },
   "headline": {
     "public": {
@@ -36,10 +36,10 @@ export default {
       "unreachable": "公網連不到這臺電腦。"
     },
     "mesh": {
-      "verified": "有客戶端通過組網連上過。可用。",
+      "verified": "曾有用戶端透過組網連線到這臺電腦。",
       "likely": "組網已連通，這臺電腦也在組網上監聽，但還沒有通過組網連上過，所以不算已驗證。",
       "unknown": "這臺電腦無法判斷組網是否可用。",
-      "none": "沒有發現組網網絡卡（Tailscale、ZeroTier、EasyTier、WireGuard）。"
+      "none": "這裡只偵測組網網卡，不測試 V+ 遠端直連。"
     }
   },
   "evidence": {
@@ -52,8 +52,8 @@ export default {
     "private_wan": "路由器的外網地址是內網地址：前面還有一層路由器或運營商 NAT。",
     "no_wan_ip": "路由器沒有報告外網地址。",
     "not_listening_on_mesh": "組網地址上沒有程式在監聽 {proto} {port}。",
-    "mesh_adapter_down": "裝了組網，但它沒有連線。",
-    "no_mesh_adapter": "這臺電腦上沒有安裝組網。",
+    "mesh_adapter_down": "組網網卡未連線。",
+    "no_mesh_adapter": "未偵測到組網網卡。",
     "session_evidence": "最近有客戶端從這類地址連上過。",
     "hairpin_verified": "這臺電腦經公網地址連到了自己的證書。",
     "host_public_ip": "這臺電腦自己就持有一個公網地址。",
@@ -78,7 +78,7 @@ export default {
     "firewall": "新增防火牆規則",
     "restart": "重啟主機",
     "origin": "調整 Web UI 訪問來源",
-    "mesh": "改用組網",
+    "mesh": "手動組網教學",
     "address": "設定公網地址",
     "use-wan": "改用路由器的外網地址",
     "outside": "怎麼從外面測試"

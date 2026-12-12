@@ -15,10 +15,6 @@
 .m-gremote { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .m-gremote__facts .is-ok .m-icon:first-child { color: var(--md-sys-color-success, var(--md-sys-color-primary)); }
 .m-gremote__facts .is-no .m-icon:first-child { color: var(--md-sys-color-outline); }
-.m-gremote__rec { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; border-radius: 24px; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
-.m-gremote__rec h3 { margin: 0; font: var(--m-title-medium-emphasized); }
-.m-gremote__rec p { margin: 0; font: var(--m-body-medium); }
-.m-gremote__tag { align-self: flex-start; padding: 2px 10px; border-radius: 9999px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font: var(--m-label-medium, 500 12px/16px var(--md-ref-typeface-brand)); }
 
 /* a download that is one button and one line, the rest folded */
 .m-conn__more { margin-top: 4px; }

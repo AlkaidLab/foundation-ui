@@ -43,7 +43,7 @@ test('each reason is a sentence with its fix action; an unknown code has none an
   assert.deepEqual(parseReason('mapping_missing:udp/47998'), { code: 'mapping_missing', arg: 'udp/47998', proto: 'udp', port: 47998 })
   const v = reachView(normalizeReport(fixture('reachability-cgnat')), 'zh')
   const by = Object.fromEntries(v.paths[0].reasons.map((r) => [r.code, r]))
-  assert.equal(by.cgnat.action, 'mesh'); assert.equal(by.cgnat.actionLabel, '改用组网')
+  assert.equal(by.cgnat.action, 'mesh'); assert.equal(by.cgnat.actionLabel, '手动组网教程')
   assert.equal(by['mapping_missing:udp/47998'].action, 'upnp'); assert.match(by['mapping_missing:udp/47998'].text, /UDP 47998/); assert.equal(by['mapping_missing:udp/47998'].actionLabel, '开启 UPnP')
   assert.equal(by['firewall_blocked:tcp/47989'].actionLabel, '添加防火墙规则')
   assert.equal(by.hairpin_unsupported.action, 'outside')
@@ -65,7 +65,7 @@ test('the firewall command opens exactly the ports the report says are blocked',
 })
 
 test('one summary line and both languages carry the same keys', () => {
-  assert.equal(reachSummary(normalizeReport(fixture('reachability-public-verified')), 'zh'), '公网 已验证 · 组网 很可能可连')
+  assert.equal(reachSummary(normalizeReport(fixture('reachability-public-verified')), 'zh'), '公网 已验证 · 组网网卡 很可能可连')
   const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v, `${p}${k}.`) : [`${p}${k}`])).sort()
   assert.deepEqual(keys(reachTexts('zh')), keys(reachTexts('en')))
 })

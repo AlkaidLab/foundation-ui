@@ -4,8 +4,9 @@ import { textTable } from '../locale/texts/index.js'
 // Chinese and English; any other language reads English.
 
 const EN = {
+  directHint: 'On supported hosts, pair on the same local network and approve remote access once if prompted. When away, tap the host in V+ to try a direct connection. No manual network setup or VPN is needed.',
   close: 'Close', title: 'Remote access', mode: 'Connection',
-  modes: { lan: 'Only this network', public: 'Over the internet', mesh: 'Mesh network' },
+  modes: { lan: 'Local streaming', public: 'Over the internet', mesh: 'Manual mesh setup' },
   modeText: {
     lan: 'The client and this computer are on the same network. Nothing to set up, nothing is opened to the internet.',
     public: 'Reach this computer directly from anywhere. It needs UPnP or a port forward on your router, and opens ports to the internet.',
@@ -27,7 +28,7 @@ const EN = {
   target: 'Target', targetUnknown: 'this computer\'s LAN address',
   routerArt: { pc: 'This computer', router: 'Router', net: 'Internet', rule: 'Port → PC' },
   risksTitle: 'Heads up',
-  risks: ['Opening ports puts this computer on the internet. Use a strong password and keep the host up to date.', 'Do not forward the management page port.', 'If your provider shares one address between many homes, this cannot work: use a mesh network.'],
+  risks: ['Opening ports puts this computer on the internet. Use a strong password and keep the host up to date.', 'Do not forward the management page port.', 'If your provider shares one address between many homes, port forwarding will not work.'],
   flow: {
     steps: { upnp: 'UPnP', result: 'What UPnP did', test: 'Test a public address', manual: 'Forward the ports by hand' },
     upnp: { off: 'UPnP is off', on: 'UPnP is running', pending: 'Saved as on. It runs after the host restarts.', pendingOff: 'Saved as off. It stops after the host restarts.', unknown: 'The host did not report its UPnP state.' },
@@ -49,9 +50,9 @@ const EN = {
       none: { title: 'The router answered but kept no port forward', text: 'Many routers let UPnP ask but not change anything until “allow UPnP to change settings” is on.', next: 'Turn that on in the router and check again, or forward the ports by hand, below.' },
       'no-answer': { title: 'UPnP did not work: the router did not answer', text: 'UPnP is off in the router, or the router does not support it.', next: 'Turn UPnP on in the router and check again, or forward the ports by hand, below.' },
       unknown: { title: 'The router reported no port forwards', text: 'Run the check again.', next: '' },
-      cgnat: 'The router\'s outside address {wan} is shared by your provider: a port forward cannot reach the internet. Use a mesh network.',
-      private: 'The router\'s outside address {wan} is a private one: another router sits in front of it. Forward there too, or use a mesh network.',
-      recheck: 'Check again', toManual: 'Forward by hand', toMesh: 'Use a mesh network',
+      cgnat: 'The router\'s outside address {wan} is shared by your provider: a port forward cannot reach the internet.',
+      private: 'The router\'s outside address {wan} is a private one: another router sits in front of it. Port forwarding requires both routers.',
+      recheck: 'Check again', toManual: 'Forward by hand', toMesh: 'Manual mesh setup',
     },
     test: {
       lead: 'Type your public IP address or domain. This computer opens an HTTPS connection to it and checks that it is answered by this host.',
@@ -75,7 +76,7 @@ const EN = {
     manual: { whenOk: 'UPnP not available? Forward the ports by hand' },
   },
   // mesh
-  meshTitle: 'Mesh network', serverCopy: 'Copy', copied: 'Copied',
+  meshTitle: 'Manual mesh setup', serverCopy: 'Copy', copied: 'Copied',
   tools: { tailscale: 'Tailscale', zerotier: 'ZeroTier', easytier: 'EasyTier' },
   toolText: {
     tailscale: 'Sign in with the same account on both devices.',
@@ -89,8 +90,9 @@ const EN = {
 }
 
 const ZH = {
+  directHint: '主机支持异地直连时，同网配对并按提示授权一次。以后在异地直接点 V+ 主机卡片即可尝试直连，无需手动组网或开启 VPN。',
   close: '关闭', title: '远程访问', mode: '连接方式',
-  modes: { lan: '仅局域网', public: '公网', mesh: '组网' },
+  modes: { lan: '同网串流', public: '公网', mesh: '手动组网' },
   modeText: {
     lan: '客户端和这台电脑在同一个网络里。什么都不用设置，也不会向互联网开放任何端口。',
     public: '从任何地方直接连到这台电脑。需要路由器的 UPnP 或端口转发，并且会向互联网开放端口。',
@@ -111,7 +113,7 @@ const ZH = {
   target: '目标', targetUnknown: '这台电脑的局域网地址',
   routerArt: { pc: '这台电脑', router: '路由器', net: '互联网', rule: '端口 → 电脑' },
   risksTitle: '注意',
-  risks: ['开放端口就是让这台电脑暴露在互联网上。请设置强密码，并保持主机为最新版本。', '不要转发管理页的端口。', '如果运营商让很多户共用一个公网地址，这种方式行不通，请改用组网。'],
+  risks: ['开放端口就是让这台电脑暴露在互联网上。请设置强密码，并保持主机为最新版本。', '不要转发管理页的端口。', '如果运营商让很多户共用一个公网地址，端口转发无法生效。'],
   flow: {
     steps: { upnp: 'UPnP', result: 'UPnP 的结果', test: '测试公网地址', manual: '手动转发端口' },
     upnp: { off: 'UPnP 已关闭', on: 'UPnP 正在运行', pending: '已保存为开启，主机重启后才会运行。', pendingOff: '已保存为关闭，主机重启后停止。', unknown: '主机没有报告 UPnP 的状态。' },
@@ -133,9 +135,9 @@ const ZH = {
       none: { title: '路由器回应了，但没有保留端口转发', text: '不少路由器要打开“允许 UPnP 修改设置”，UPnP 才能真正添加转发。', next: '到路由器里打开它后重新检测，或在下面手动转发端口。' },
       'no-answer': { title: 'UPnP 没有成功：路由器没有回应', text: '路由器没开 UPnP，或不支持。', next: '到路由器里开启 UPnP 后重新检测，或在下面手动转发端口。' },
       unknown: { title: '路由器没有报告端口转发', text: '再检测一次。', next: '' },
-      cgnat: '路由器的外网地址 {wan} 是运营商共用的：端口转发到不了互联网。请改用组网。',
-      private: '路由器的外网地址 {wan} 是内网地址：前面还有一层路由器。那一层也要转发，或改用组网。',
-      recheck: '重新检测', toManual: '手动转发', toMesh: '改用组网',
+      cgnat: '路由器的外网地址 {wan} 是运营商共用的：端口转发到不了互联网。',
+      private: '路由器的外网地址 {wan} 是内网地址：前面还有一层路由器。那一层也要转发端口。',
+      recheck: '重新检测', toManual: '手动转发', toMesh: '手动组网',
     },
     test: {
       lead: '输入你的公网 IP 或域名。这台电脑会向它发起一次 HTTPS 连接，看应答的是不是这台主机。',
@@ -158,7 +160,7 @@ const ZH = {
     done: { title: '远程访问可用', text: '在客户端里用这个地址添加这台电脑：', hostSaid: '主机已验证：有客户端从公网连上过，或这台电脑经公网地址连到了自己。' },
     manual: { whenOk: 'UPnP 不可用？手动转发端口' },
   },
-  meshTitle: '组网', serverCopy: '复制', copied: '已复制',
+  meshTitle: '手动组网', serverCopy: '复制', copied: '已复制',
   tools: { tailscale: 'Tailscale', zerotier: 'ZeroTier', easytier: 'EasyTier' },
   toolText: {
     tailscale: '两台设备登录同一个账号。',

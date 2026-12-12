@@ -15,7 +15,7 @@ export const VERDICT_LOOK = Object.freeze({
   likely: { tone: 'info', icon: 'info' },
   unknown: { tone: 'neutral', icon: 'help' },
   unreachable: { tone: 'error', icon: 'error' },
-  none: { tone: 'neutral', icon: 'help' },
+  none: { tone: 'neutral', icon: 'info' },
 })
 
 /**
@@ -24,12 +24,13 @@ export const VERDICT_LOOK = Object.freeze({
  */
 export const REASON_FIX = Object.freeze({
   cgnat: 'mesh', private_wan: 'mesh', no_wan_ip: 'forward', no_igd: 'forward', mapping_missing: 'upnp', firewall_blocked: 'firewall', not_listening: 'restart', not_listening_on_mesh: 'restart',
-  hairpin_unsupported: 'outside', loopback_unverifiable: 'outside', not_reached_from_outside: 'forward', origin_blocks_mesh: 'origin', mesh_adapter_down: 'mesh', no_mesh_adapter: 'mesh',
+  hairpin_unsupported: 'outside', loopback_unverifiable: 'outside', not_reached_from_outside: 'forward', origin_blocks_mesh: 'origin',
   address_mismatch: 'use-wan', address_private: 'address', dns_failed: 'address', unset: 'address',
 })
 
 /** What a reason is: a problem (a warning with its fix), good news the host reports (a tick), or a note (neutral: what was not possible to know). */
 export const REASON_KIND = Object.freeze({
+  mesh_adapter_down: 'note', no_mesh_adapter: 'note',
   session_evidence: 'good', hairpin_verified: 'good', host_public_ip: 'good', mappings_complete: 'good', mesh_adapter_up: 'good',
   hairpin_not_tried: 'note', firewall_unknown: 'note', unset: 'note', loopback_unverifiable: 'note', udp_unverified: 'note', udp_unverified_forwarded: 'note', outside_unavailable: 'note', outside_router_proxy: 'note', outside_budget: 'note', outside_verified: 'good',
 })
@@ -224,6 +225,8 @@ export function reachView(report, locale = 'en') {
   const pubEvidence = pub.evidence.map((e) => evidenceLine(e, T, T.evidence[e.kind]))
   // the host's own test through the WAN address counts as evidence only when it says so (identity of our certificate matched)
   if (pub.hairpin.tried && pub.hairpin.ok && pub.hairpin.identityMatch) pubEvidence.push(T.evidence.hairpin)
+  // The adapter check does not test V+ enrollment or the current stream. Absence is already in the verdict.
+  const meshReasons = mesh.reasons.filter((r) => r !== 'no_mesh_adapter' && !(r === 'mesh_adapter_down' && mesh.adapters.length))
   const meshEvidence = mesh.evidence.map((e) => evidenceLine(e, T, T.evidence[e.kind]))
   const paths = [
     {
@@ -234,17 +237,17 @@ export function reachView(report, locale = 'en') {
     },
     {
       id: 'mesh', title: T.paths.mesh, verdict: mesh.verdict, word: T.verdicts[mesh.verdict], ...VERDICT_LOOK[mesh.verdict], headline: T.headline.mesh[mesh.verdict],
-      evidence: meshEvidence, reasons: [...mesh.reasons.map((r) => reasonRow(r, T, report.ports)), ...(mesh.originAllowsMesh || mesh.adapters.length === 0 || mesh.reasons.includes('origin_blocks_mesh') ? [] : [reasonRow('origin_blocks_mesh', T, report.ports)])],
+      evidence: meshEvidence, reasons: [...meshReasons.map((r) => reasonRow(r, T, report.ports)), ...(mesh.originAllowsMesh || mesh.adapters.length === 0 || mesh.reasons.includes('origin_blocks_mesh') ? [] : [reasonRow('origin_blocks_mesh', T, report.ports)])],
       address: meshAddress(report), addressLabel: T.addressMesh, adapters: mesh.adapters.map((a) => ({ name: [T.meshKinds[a.kind] || a.kind, a.name].filter(Boolean).join(' · '), up: a.up, address: a.addresses[0] || '' })),
     },
   ]
   return { checkedAt: clockText(report.checkedAt), paths, ports: report.ports, portRows: portRows(report.ports, T) }
 }
 
-/** One line for a small tile or a header: the verdict of each path, e.g. `公网 已验证 · 组网 没有组网`. */
+/** One line for a small tile or a header: the verdict of each path, e.g. `公网 已验证 · 组网网卡 很可能可连`. */
 export function reachSummary(report, locale = 'en') {
   const view = reachView(report, locale)
-  return view ? view.paths.map((p) => `${p.title} ${p.word}`).join(' · ') : ''
+  return view ? view.paths.filter((p) => p.verdict !== 'none').map((p) => `${p.title} ${p.word}`).join(' · ') : ''
 }
 
 /** The Windows or Linux command that opens the ports the report says the firewall blocks (copied by the person, run with administrator rights). */

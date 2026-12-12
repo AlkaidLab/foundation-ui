@@ -61,7 +61,9 @@ test('with a running session and the host data every card with a source has its 
   }
   const { data } = buildCatalogue(x, T)
   for (const id of CATALOGUE_IDS) assert.ok(data[id], `${id} has data`)
-  assert.deepEqual(data.reach.rows.map((r) => [r.title, r.tone]), [['Internet · Verified', 'ok'], ['Mesh network · Likely', '']])
+  assert.deepEqual(data.reach.rows.map((r) => [r.title, r.tone]), [['Internet · Verified', 'ok'], ['Mesh adapter · Likely', '']])
+  const noMesh = normalizeReport({ version: 1, public: { verdict: 'verified' }, mesh: { verdict: 'none', reasons: ['no_mesh_adapter'] } })
+  assert.deepEqual(buildCatalogue({ ...x, reach: noMesh }, T).data.reach.rows.map((r) => r.title), ['Internet · Verified'])
   assert.equal(buildCatalogue({ ...x, reach: null }, T).data.reach, null, 'a host without the check has no tile data')
   assert.equal(data.latency.value, '5.0'); assert.equal(data.latency.points.length, 5); assert.equal(data['session-time'].centre, '42:00')
   assert.equal(data.budget.centre, '60'); assert.equal(data.budget.zones.length, 3)

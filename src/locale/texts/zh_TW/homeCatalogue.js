@@ -25,7 +25,7 @@ export default {
   "c_covers": "遊戲庫",
   "c_codecs": "編解碼",
   "c_audio-out": "音訊",
-  "c_reach": "遠端訪問",
+  "c_reach": "公網與組網網卡",
   "reachEmpty": "尚未檢測",
   "c_usb-devices": "USB 裝置",
   "c_errors": "錯誤",

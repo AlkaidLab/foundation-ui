@@ -30,7 +30,7 @@ export default {
   "c_hdr": "HDR",
   "c_audio-out": "Audio",
   "c_gamepad-status": "Gamepad",
-  "c_reach": "Remote access",
+  "c_reach": "Internet and mesh",
   "reachEmpty": "Not checked",
   "c_usb-devices": "USB devices",
   "c_errors": "Errors",

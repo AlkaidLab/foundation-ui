@@ -92,3 +92,27 @@ test('the status of a path is its icon and its chip only: no coloured bar or edg
   assert.ok(!/\.m-reacho__path::before/.test(css), 'no lead bar on the rows of the network page')
   for (const rule of css.split('}').filter((r) => /\.m-reach(o)?__path/.test(r))) assert.ok(!/box-shadow|border-left|::before/.test(rule), `a path row draws a coloured edge: ${rule.trim()}`)
 })
+
+test('an optional adapter is independent of local streaming, approval and direct routing', () => {
+  const report = fixture('reachability-public-verified')
+  report.mesh = { verdict: 'none', reasons: ['no_mesh_adapter'], adapters: [] }
+  for (const locale of ['zh', 'en', 'zh_TW', 'en_US', 'en_GB']) {
+    const [, mesh] = reachOverview(normalizeReport(report), locale)
+    assert.equal(mesh.tone, 'neutral')
+    assert.equal(mesh.icon, 'info')
+    assert.equal(mesh.address, '')
+    assert.deepEqual(mesh.notes, [])
+    assert.match(mesh.fact, /V\+/)
+  }
+  assert.equal(lanView(listeners, {}, 'zh').verdict, 'listening')
+})
+
+test('a down mesh adapter is listed once and port failures still have actions', () => {
+  const report = fixture('reachability-cgnat')
+  report.mesh = { verdict: 'unknown', adapters: [{ name: 'EasyTier', up: false }], reasons: ['mesh_adapter_down', 'not_listening_on_mesh:tcp/47989', 'firewall_blocked:tcp/47989'] }
+  const [, mesh] = reachOverview(normalizeReport(report), 'zh')
+  assert.equal(mesh.tone, 'neutral')
+  assert.deepEqual(mesh.notes.filter((r) => r.kind === 'problem').map((r) => r.action), ['restart', 'firewall'])
+  assert.equal(mesh.notes.filter((r) => /未连接/.test(r.text)).length, 1)
+  assert.equal(mesh.address, '')
+})

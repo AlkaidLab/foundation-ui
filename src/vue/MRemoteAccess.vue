@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import MIcon from './MIcon.vue'
 import MButton from './MButton.vue'
-import MBanner from './MBanner.vue'
+import MNotice from './MNotice.vue'
 import MSeg from './MSeg.vue'
 import MChoiceCards from './MChoiceCards.vue'
 import MReachCard from './MReachCard.vue'
@@ -58,16 +58,14 @@ const openLink = (url) => (props.callbacks.openLink ? props.callbacks.openLink(u
 
 <template>
   <div class="m-remote">
+    <MNotice v-if="!hideChoice">{{ T.directHint }}</MNotice>
     <MChoiceCards v-if="!hideChoice" v-model="mode" :options="modeOptions" :label="T.mode" :columns="3" />
 
-    <!-- only this network -->
-    <MBanner v-if="mode === 'lan'" tone="info" icon="check_circle">{{ T.lanDone }}</MBanner>
-
     <!-- over the internet -->
-    <MRemotePublic v-else-if="mode === 'public'" :locale="locale" :state="state" :callbacks="callbacks" @mesh="mode = 'mesh'" />
+    <MRemotePublic v-if="mode === 'public'" :locale="locale" :state="state" :callbacks="callbacks" @mesh="mode = 'mesh'" />
 
     <!-- mesh network -->
-    <template v-else>
+    <template v-else-if="mode === 'mesh'">
       <h3 class="m-remote__h">{{ T.meshTitle }}</h3>
       <MSeg v-model="other" block :label="T.meshTitle" :options="['tailscale', 'zerotier', 'easytier'].map((value) => ({ value, label: T.tools[value] }))" />
       <ol class="m-remote__steps">
