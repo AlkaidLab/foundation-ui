@@ -362,3 +362,7 @@ export const partialFor = (locale, moduleName) => {
 
 /** Resolve one module: en and zh are its full tables, locale selects the partial. */
 export const textTable = (moduleName, locale, en, zh) => resolveTexts(en, zh, locale, partialFor(locale, moduleName))
+
+// Node and development already have all tables. The build plugin supplies
+// the asynchronous implementation for the same public API.
+export function loadLocale() {}

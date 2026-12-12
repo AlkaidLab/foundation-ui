@@ -24,8 +24,7 @@ export function fitDetail(el) {
   if (size > MIN_PX && el.scrollWidth > room + 0.5) el.style.fontSize = `${MIN_PX}px`
 }
 
-export function fitElement(el) {
-  el.style.removeProperty('font-size'); el.removeAttribute('data-fit-wrap')
+function measure(el) {
   const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return
   const size = parseFloat(cs.fontSize); if (!(size > 0)) return
   let room = el.clientWidth
@@ -35,15 +34,25 @@ export function fitElement(el) {
   const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0)
   const k = fitScale(el.scrollWidth - pad, room - pad, Math.max(FIT_MIN, Math.min(1, MIN_PX / size))) // never below 11 px: a value that would need less wraps at its own size
   if (k === 1) return
-  if (k === null) { el.setAttribute('data-fit-wrap', ''); return }
-  el.style.fontSize = `${(size * k).toFixed(2)}px`
+  return k === null ? null : `${(size * k).toFixed(2)}px`
 }
+
+function fitElements(labels) {
+  for (const el of labels) { el.style.removeProperty('font-size'); el.removeAttribute('data-fit-wrap') }
+  const sizes = labels.map(measure)
+  labels.forEach((el, i) => {
+    if (sizes[i] === null) el.setAttribute('data-fit-wrap', '')
+    else if (sizes[i]) el.style.fontSize = sizes[i]
+  })
+}
+
+export function fitElement(el) { fitElements([el]) }
 
 /** Fits every value of the tiles under `rootRef` after it is drawn, when a tile or the window changes size, and when a value changes (one pass per frame). */
 export function useFitText(rootRef) {
   useTileFit(rootRef, (roots) => {
+    fitElements(roots.flatMap((root) => [...root.querySelectorAll(FIT_SELECTOR)]))
     for (const root of roots) {
-      for (const el of root.querySelectorAll(FIT_SELECTOR)) fitElement(el)
       for (const el of root.querySelectorAll('[data-fit-detail]')) fitDetail(el)
     }
   })

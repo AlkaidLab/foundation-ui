@@ -68,10 +68,46 @@ function ensureLayers() {
   const a = document.createElement('i'), b = document.createElement('i')
   root.append(a, b); document.body.prepend(root)
   layers = { root, a, b }
-  // the panes of the window change width now and then (list pane, rail, a page that is wider): place the picture again when they did
-  let sig = ''
-  setInterval(() => { if (document.hidden) return; const v = viewBox(); const next = JSON.stringify([Math.round(v.left), Math.round(v.width), Math.round(v.height), ...covered(v).map((r) => [Math.round(r.left), Math.round(r.right)])]); if (next !== sig) { sig = next; relayout() } }, 800)
+  followPanes()
   return layers
+}
+
+let placedPanes = ''
+const paneKey = (view, ranges) => [view.left, view.width, view.height, ...ranges.flatMap((r) => [r.left, r.right])].map(Math.round).join(',')
+const PANES = '.m-rail:not(.m-rail--bar), .m-scene__pane--list, .m-page__column, [data-wp-cover]'
+
+// Pane widths, navigation and the end of a slide can change the free space.
+// Never poll the geometry of an idle window or react to text-only updates.
+function followPanes() {
+  if (typeof ResizeObserver === 'undefined' || typeof MutationObserver === 'undefined') return
+  let timer
+  const panes = new Set()
+  const measure = () => {
+    if (document.hidden || !shown?.picture) return
+    const v = viewBox()
+    if (paneKey(v, covered(v)) !== placedPanes) relayout()
+  }
+  const schedule = () => {
+    clearTimeout(timer)
+    if (!document.hidden) timer = setTimeout(measure, 120)
+  }
+  const resize = new ResizeObserver(schedule)
+  const scan = () => {
+    const current = new Set(document.querySelectorAll(PANES))
+    for (const el of panes) if (!current.has(el)) { panes.delete(el); resize.unobserve(el) }
+    for (const el of current) if (!panes.has(el)) { panes.add(el); resize.observe(el) }
+    schedule()
+  }
+  const containsPane = (node) => node.nodeType === 1 && (node.matches(PANES) || node.querySelector(PANES))
+  const changes = new MutationObserver((records) => {
+    if (records.some((r) => r.type === 'attributes' || [...r.addedNodes, ...r.removedNodes].some(containsPane))) scan()
+  })
+  changes.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-wp-cover'] })
+  document.addEventListener('visibilitychange', schedule)
+  document.addEventListener('transitionend', (event) => {
+    if (event.propertyName === 'transform' && event.target.matches?.(PANES + ', .m-scene__pane')) schedule()
+  })
+  scan()
 }
 
 /** The shape of the window, known before the layer shows: what Auto picks the picture by (the picture and its frost span the whole window). */
@@ -86,12 +122,10 @@ function viewBox() {
 /** The horizontal ranges, in the picture's own box, that the list pane and the page column sit on: the picture is placed so her face is in what is left. */
 function covered(view = viewBox()) {
   const out = []
-  for (const sel of ['.m-rail:not(.m-rail--bar)', '.m-scene__pane--list', '.m-page__column', '[data-wp-cover]']) {
-    for (const el of document.querySelectorAll(sel)) {
-      const r = el.getBoundingClientRect()
-      const left = Math.max(0, r.left - view.left), right = Math.min(view.width, r.right - view.left)
-      if (r.width > 0 && r.height > 0 && right > left) out.push({ left, right })
-    }
+  for (const el of document.querySelectorAll(PANES)) {
+    const r = el.getBoundingClientRect()
+    const left = Math.max(0, r.left - view.left), right = Math.min(view.width, r.right - view.left)
+    if (r.width > 0 && r.height > 0 && right > left) out.push({ left, right })
   }
   return out
 }
@@ -149,7 +183,9 @@ async function dress(el, shown, blur) {
   try { img = await shownImage(shown) } catch { img = null }
   const pic = shown.picture || (img ? { w: img.naturalWidth, h: img.naturalHeight, focus: { x: 0.5, y: 0.5 } } : null)
   if (!pic) { el.style.backgroundImage = shown.css; el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center'; return }
-  const box = wallpaperBox(pic, { width: view.width, height: view.height }, shown.picture ? covered(view) : [], { whole: WHOLE_MIN_GAP })
+  const ranges = shown.picture ? covered(view) : []
+  placedPanes = paneKey(view, ranges)
+  const box = wallpaperBox(pic, { width: view.width, height: view.height }, ranges, { whole: WHOLE_MIN_GAP })
   if (canBake && shown.readable && img && blur > 0) {
     try {
       const href = await bake(shown.url, pic, view, box, blur, img)
