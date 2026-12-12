@@ -58,6 +58,8 @@ export default {
   "sizeL": "L",
   "sizeXL": "XL",
   "clockSeconds": "Saniyeler",
+  "clockFullTiles": "Tüm kutucukları göster",
+  "clockFullTilesHint": "Saatin altında kare olmayan kutucuklar da dahil olmak üzere tam düzeni kullanır.",
   "clockNote": "Genel bakışın dock düzeninde gösterilir.",
   "density": "Yoğunluk",
   "densitySmaller": "Daha küçük",

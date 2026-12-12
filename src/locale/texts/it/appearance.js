@@ -52,6 +52,8 @@ export default
   "faceHanzi": "Caratteri",
   "clockSize": "Dimensione orologio",
   "clockSeconds": "Secondi",
+  "clockFullTiles": "Mostra tutti i riquadri",
+  "clockFullTilesHint": "Usa il layout completo sotto l’orologio, inclusi i riquadri non quadrati.",
   "clockNote": "Visibile nel layout orologio della panoramica.",
   "density": "Densità",
   "densitySmaller": "Più piccolo",

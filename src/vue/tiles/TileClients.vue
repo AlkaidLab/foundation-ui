@@ -37,6 +37,7 @@ const qrOpen = ref(false)
 const qrAvailable = computed(() => !!qr.value && size.value !== 's' && !props.preview && !props.empty)
 watch(qrAvailable, (available) => { if (!available) qrOpen.value = false })
 const qrShown = computed(() => qrOpen.value && qrAvailable.value)
+const codeImage = computed(() => (qrShown.value && qr.value?.state === 'ready' ? qr.value.image : ''))
 watch(qrShown, (on, was) => { if (on) emit('act', { type: 'pair-qr-begin' }); else if (was) emit('act', { type: 'pair-qr-stop' }) }, { immediate: true })
 onBeforeUnmount(() => { if (qrShown.value) emit('act', { type: 'pair-qr-stop' }) })
 </script>
@@ -75,9 +76,9 @@ onBeforeUnmount(() => { if (qrShown.value) emit('act', { type: 'pair-qr-stop' })
       <button type="button" class="m-b2__btn m-b2pair__go" @click.stop="emit('act', { type: 'pair-qr' })"><MIcon name="qr_code_scanner" />{{ T.pairGetQr || T.pairQr }}</button>
     </template>
     <template v-else>
-      <div class="m-b2pair__qr" :class="{ 'is-wait': !qrOpen || !qr?.image }" data-redact="pin">
+      <div class="m-b2pair__qr" :class="{ 'has-code': !!codeImage }" data-redact="pin">
         <button v-if="!qrOpen" type="button" class="m-b2pair__action" :disabled="preview || !qr" @click.stop="qrOpen = true"><MIcon name="qr_code_scanner" /><span>{{ T.pairGetQr || T.pairQr }}</span></button>
-        <img v-else-if="qr?.state === 'ready' && qr.image" :src="qr.image" :alt="T.pairQr" decoding="async">
+        <img v-else-if="codeImage" :src="codeImage" :alt="T.pairQr" decoding="async">
         <div v-else-if="qr?.state === 'loading' || qr?.state === 'idle'" class="m-b2pair__state" role="status"><MIcon name="hourglass_empty" /><span>{{ T.pairQr }}</span></div>
         <div v-else-if="qr?.state === 'paired'" class="m-b2pair__state" role="status"><MIcon name="check_circle" /><span>{{ T.pairDone }}</span><button type="button" class="m-b2pair__retry" @click.stop="emit('act', { type: 'pair-qr-begin', value: true })">{{ T.pairGetQr || T.pairQr }}</button></div>
         <button v-else type="button" class="m-b2pair__action" @click.stop="emit('act', { type: 'pair-qr-begin', value: true })"><MIcon name="refresh" /><span>{{ T.pairRefresh }}</span></button>

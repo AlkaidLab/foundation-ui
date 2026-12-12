@@ -9,7 +9,7 @@ import { resizedWithin } from '../../nav/resizing.js'
 
 /** dashEditSheet: one part of the home overview's setup (MHomeDash.vue); D is the shared scope of the parts, in the order they are made. */
 export function useDashEditSheet(D) {
-  const { T, addable, allCards, blocks, boxIn, dockBox, dockLayout, edit, grid, gridOf, hasDetailOf, layout, planMoving, resizing, root, rowPxIn, shownIds, sizeKeysOf, stacks, tall, units, width, windowClass } = D
+  const { T, addable, allCards, blocks, boxIn, dockBox, dockSquares, edit, grid, gridOf, hasDetailOf, layout, planMoving, resizing, root, rowPxIn, shownIds, sizeKeysOf, stacks, tall, units, width, windowClass } = D
   // ---- the edit sheet and the live region ----
   const group = ref('all')
   const sheetEl = ref(null)
@@ -31,7 +31,7 @@ export function useDashEditSheet(D) {
   const sheetSize = ref({})
   // The bitrate control starts as a strip; the other previews start at the small size.
   const sheetKeyOf = (c) => sheetSize.value[c.id] || (c.id === 'ctl-bitrate' ? sizesOf(c.id, c, windowClass.value, tall.value).size : 's')
-  const sheetBox = (card) => { const c = { ...card, hasDetail: hasDetailOf(card) }; if (dockLayout.value) return dockBox(c, units.value); const key = effectiveSize(c, sheetKeyOf(c), windowClass.value, 'manual', { height: tall.value }); return { ...c, ...boxIn(c, key, units.value), size: key, sizeKey: key, sizeKeys: sizeKeysOf(c) } }
+  const sheetBox = (card) => { const c = { ...card, hasDetail: hasDetailOf(card) }; if (dockSquares.value) return dockBox(c, units.value); const key = effectiveSize(c, sheetKeyOf(c), windowClass.value, 'manual', { height: tall.value }); return { ...c, ...boxIn(c, key, units.value), size: key, sizeKey: key, sizeKeys: sizeKeysOf(c) } }
   // previews are drawn at the real size the card has on this page (a unit of the grid and the row heights of this density), then scaled down
   const ROW_PX = computed(() => rowPxIn(gridOf(width.value).unit))
   // The tiles slide to their places (FLIP, flipGroup.js) only when the arrangement changes while it is edited, never while the window is resized. It is not a TransitionGroup: a TransitionGroup reads the
@@ -45,7 +45,7 @@ export function useDashEditSheet(D) {
   const previewW = (c) => { const n = Math.min(units.value, sheetBox(c).span); return n * sheetUnit.value + (n - 1) * UNIT_GAP }
   const previewScale = (c) => previewW(c) / Math.max(1, prevBox(c).w)
   watch(stripEl, (el, _old, onCleanup) => { if (!el) return; const o = new ResizeObserver(() => { stripW.value = el.clientWidth }); o.observe(el); stripW.value = el.clientWidth; onCleanup(() => o.disconnect()) })
-  const prevBox = (c) => { if (dockLayout.value) return { w: 176, h: 176 }; const b = sheetBox(c); const g = gridOf(width.value); const px = ROW_PX.value(b.cls); return { w: Math.round(b.span * g.unit + (b.span - 1) * UNIT_GAP), h: Math.round(px * b.rows + (b.rows - 1) * UNIT_GAP) } }
+  const prevBox = (c) => { if (dockSquares.value) return { w: 176, h: 176 }; const b = sheetBox(c); const g = gridOf(width.value); const px = ROW_PX.value(b.cls); return { w: Math.round(b.span * g.unit + (b.span - 1) * UNIT_GAP), h: Math.round(px * b.rows + (b.rows - 1) * UNIT_GAP) } }
   // ---- the gallery: every tile the overview can show (those on it are marked 已添加), by category, each with its sizes
   const gallerySource = computed(() => {
     const all = allCards.value.filter((c) => c.available && !c.id.startsWith('pin:'))

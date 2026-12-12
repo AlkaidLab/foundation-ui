@@ -107,7 +107,7 @@ const clearOfBottom = () => {
 }
 onMounted(() => window.addEventListener('resize', clearOfBottom))
 onBeforeUnmount(() => { window.removeEventListener('resize', clearOfBottom); document.body.style.removeProperty('--m-dedit-clear') })
-const { resizing, mode, units, compact, xl, layout, allCards, appearance, smart, onHover, stacksOn, stacks, dockLayout, onStackRotate, onStackSuggest, onStackHover, onStackFlags, setStackRotate, stackSheetId, stackSheetOpen, stackSheetStack, openStackSheet, joinFor, joinTargetsOf, joinIcon, joinMe, joinTargets, joinOpen, joinTitle, joinInto, sheetReorder, sheetRemove, sheetAdd, sheetOut, ghostIconOf, sectioned, sectionCount, dockOn, dockScale, faceK, clockLocale, clockSizeDrawn, dateText, statusText, dockCards, setOverview, starClient, clientRec, recOpen, recLater, starOpen, starLater, dockGridStyle, dockHeadMin, blocks, slack, placedOf, cellStyle, blockStyle, whyRows, whyOpen, restoreSmart, acceptGhost, hideGhost, addable, detailId, detail, onAct, group, sheetEl, query, pickerOpen, compChoice, sheetSize, GALLERY_FIT, galleryEntries, galleryGroups, galleryVariants, sheetAway, landing, addFromGallery, live, say, addCard, setCardSize, removeCard, drag, sel, settling, dragVars, down, inside, sizing, handleDown, galleryPick, picked, key, slotIn, slotOut, starSponsor, starStreaming, skeleton, skeletonSlack, skeletonTop } = D
+const { resizing, mode, units, compact, xl, layout, allCards, appearance, smart, onHover, stacksOn, stacks, dockLayout, onStackRotate, onStackSuggest, onStackHover, onStackFlags, setStackRotate, stackSheetId, stackSheetOpen, stackSheetStack, openStackSheet, joinFor, joinTargetsOf, joinIcon, joinMe, joinTargets, joinOpen, joinTitle, joinInto, sheetReorder, sheetRemove, sheetAdd, sheetOut, ghostIconOf, sectioned, sectionCount, dockOn, dockSquares, dockScale, faceK, clockLocale, clockSizeDrawn, dateText, statusText, dockCards, setOverview, starClient, clientRec, recOpen, recLater, starOpen, starLater, dockGridStyle, dockHeadMin, blocks, slack, placedOf, cellStyle, blockStyle, whyRows, whyOpen, restoreSmart, acceptGhost, hideGhost, addable, detailId, detail, onAct, group, sheetEl, query, pickerOpen, compChoice, sheetSize, GALLERY_FIT, galleryEntries, galleryGroups, galleryVariants, sheetAway, landing, addFromGallery, live, say, addCard, setCardSize, removeCard, drag, sel, settling, dragVars, down, inside, sizing, handleDown, galleryPick, picked, key, slotIn, slotOut, starSponsor, starStreaming, skeleton, skeletonSlack, skeletonTop } = D
 const selCard = computed(() => (sel.value ? blocks.value.flatMap((b) => b.boxed).find((c) => c.id === sel.value && !c.ghost) : null))
 // The sheet that edits the overview is a modal <dialog> shown with showModal() (v-modal-open, a11y/modalLayer.js): the platform makes the page behind it inert (no pointer, no focus, no key) and the window's
 // guard takes the right click and the wheel off the backdrop. A frame that holds the page is told, so the shell dims the rest of the window (useModalBridge.js). While a tile is dragged out of the sheet
@@ -126,19 +126,19 @@ watch([edit, sel, pickerOpen, fabBottom], () => nextTick(clearOfBottom), { flush
       <MStarPrompt v-else-if="ctx.star && !edit && !pending" key="star" :compact="starCompact" :texts="{ title: T.starTitle, sub: T.starSub, action: T.starPromptAction, later: T.starLater, sponsor: T.sponsorAction, bilibili: T.starBilibili, ...(starShort ? { hostShort: T.starHostShort, clientShort: T.starClientShort, bilibiliShort: T.starBilibiliShort } : {}) }" :host="STAR_HOST" :client="starClient" :streaming="starStreaming" @open="starOpen" @later="starLater" @sponsor="starSponsor" />
     </Transition>
     <!-- the smart arrangement is the default and has no label; only a manual one says so, with the way back -->
-    <div v-if="dockOn" class="m-dock">
+    <div v-if="dockOn" class="m-dock" :class="{ 'm-dock--full': !dockSquares }">
       <header class="m-dock__head" :data-align="appearance.state.clockAlign" :style="dockHeadMin ? { minHeight: `${dockHeadMin}px` } : undefined">
         <MDockClock class="m-dock__time" :face="appearance.state.clockFace" :size="clockSizeDrawn" :locale="clockLocale" />
         <p class="m-dock__date">{{ dateText }}</p>
         <p class="m-dock__status">{{ statusText }}</p>
       </header>
-      <div class="m-dock__grid" :style="dockGridStyle" role="list">
+      <div v-if="dockSquares" class="m-dock__grid" :style="dockGridStyle" role="list">
         <div v-for="c in dockCards" :key="c.id" class="m-dock__cell" role="listitem" :data-group="c.group" :data-card="c.id" :data-ctx="`tile:${c.id}`" :data-size="c.size"><div class="m-dock__face" :data-scaled="dockScale.k !== 1 ? '' : undefined" :style="{ width: `${dockScale.design}px`, height: `${dockScale.design}px`, ...(dockScale.k !== 1 ? { '--m-face-k': dockScale.k, transform: `scale(${dockScale.k})` } : {}) }"><div class="m-dash__body"><MDashCardView :card="c" :details="details" :texts="T" @act="onAct" /></div></div></div>
       </div>
     </div>
     <div v-if="skeleton && skeletonTop" class="m-dskel__top" :style="{ height: `${skeletonTop}px` }" aria-hidden="true" />
     <MDashSkeleton v-if="skeleton" :blocks="skeleton" :style="skeletonSlack > 40 ? { marginTop: `${Math.round(skeletonSlack / 2)}px` } : undefined" />
-    <div v-if="!dockOn && !skeleton" class="m-dash__blocks" :style="slack > 40 ? { marginTop: `${Math.round(slack / 2)}px` } : undefined">
+    <div v-if="(!dockOn || !dockSquares) && !skeleton" class="m-dash__blocks" :style="slack > 40 ? { marginTop: `${Math.round(slack / 2)}px` } : undefined">
     <section v-for="b in blocks" :key="b.key" class="m-dash__block" :data-natural="b.natural" :style="blockStyle(b)">
     <h2 v-if="sectioned" class="m-dash__sec">{{ b.title }}</h2>
     <div class="m-dash__grid" :data-scaled="faceK(b) !== 1 ? '' : undefined" :style="{ '--m-face-k': faceK(b), '--m-dash-gap': `${UNIT_GAP}px`, gridTemplateColumns: `repeat(${b.units}, minmax(0, 1fr))`, gridTemplateRows: b.template }">

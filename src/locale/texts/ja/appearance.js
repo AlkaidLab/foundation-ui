@@ -52,6 +52,8 @@ export default
   "faceHanzi": "漢字",
   "clockSize": "時計の大きさ",
   "clockSeconds": "秒",
+  "clockFullTiles": "すべてのタイルを表示",
+  "clockFullTilesHint": "時計の下に、正方形以外のタイルも含む通常のレイアウトを表示します。",
   "clockNote": "概要の時計レイアウトに表示します。",
   "density": "密度",
   "densitySmaller": "小さく",

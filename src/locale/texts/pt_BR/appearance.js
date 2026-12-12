@@ -51,6 +51,8 @@ export default
   "faceHanzi": "Caracteres",
   "clockSize": "Tamanho do relógio",
   "clockSeconds": "Segundos",
+  "clockFullTiles": "Mostrar todos os blocos",
+  "clockFullTilesHint": "Usa o layout completo abaixo do relógio, incluindo os blocos não quadrados.",
   "clockNote": "Aparece no layout de relógio da visão geral.",
   "density": "Densidade",
   "densitySmaller": "Menor",

@@ -44,6 +44,8 @@ export default {
   "faceFlip": "翻頁",
   "clockSize": "時鐘大小",
   "clockSeconds": "顯示秒",
+  "clockFullTiles": "顯示完整磁貼",
+  "clockFullTilesHint": "在時鐘下方使用全螢幕磁貼版面配置，包括非方形磁貼。",
   "clockNote": "用於概覽的底欄佈局。",
   "densitySmaller": "較小",
   "densityStandard": "標準",

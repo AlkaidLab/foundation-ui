@@ -51,6 +51,8 @@ export default
   "faceHanzi": "Schriftzeichen",
   "clockSize": "Uhrgröße",
   "clockSeconds": "Sekunden",
+  "clockFullTiles": "Vollständige Kachelansicht",
+  "clockFullTilesHint": "Zeigt das vollständige Kachellayout unter der Uhr, einschließlich nicht quadratischer Kacheln.",
   "clockNote": "Sichtbar im Uhrenlayout der Übersicht.",
   "density": "Dichte",
   "densitySmaller": "Kleiner",

@@ -78,6 +78,14 @@ test('the sheet shows the clock bar only in the clock mode, the position moved f
   const bar = read('src/vue/MDockClockBar.vue')
   for (const patch of ['clockFace: f', 'clockSize: k', 'clockAlign: a']) assert.ok(bar.includes(`appearance.set({ ${patch} })`), patch)
 })
+test('the clock tile switch starts off for old preferences and reflects a saved choice', async () => {
+  const old = normalize({ overview: 'dock' })
+  assert.equal(old.clockFullTiles, false)
+  const saved = normalize(JSON.parse(JSON.stringify({ ...old, clockFullTiles: true })))
+  const render = (state) => html({ appearance: store(state), locale: 'zh', width: 1280 })
+  assert.match(await render(old), /<button[^>]*role="switch"[^>]*aria-checked="false"[^>]*aria-label="显示完整磁贴"/)
+  assert.match(await render(saved), /<button[^>]*role="switch"[^>]*aria-checked="true"[^>]*aria-label="显示完整磁贴"/)
+})
 test('the clock of the clock mode is 中 by default; the 特大 that only kept rule 2\'s default reads as 中, a choice of any other size or of 特大 before that rule is kept', () => {
   assert.equal(DEFAULTS.clockSize, 'm')
   assert.equal(normalize({}).clockSize, 'm')
@@ -136,5 +144,5 @@ test('after editing in the clock mode the full-screen tiles come back as the pla
   squares.freeze({ ...plan, sizes: Object.fromEntries(drawnInClock.map((x) => [x.id, x.size])) })
   assert.equal(squares.state.sizes.hero, 's', 'what freezing the drawn squares did: the hero came back as a square')
   const dash = read('src/vue/dash/dashDock.js')
-  assert.match(dash, /freezeBase\(base, lastShown, \(id\) => cardById\.value\.has\(id\), dockLayout\.value\)/)
+  assert.match(dash, /freezeBase\(base, lastShown, \(id\) => cardById\.value\.has\(id\), dockSquares\.value\)/)
 })
