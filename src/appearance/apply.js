@@ -67,8 +67,7 @@ function ensureLayers() {
   root.className = 'm-wp'; root.setAttribute('aria-hidden', 'true')
   const a = document.createElement('i'), b = document.createElement('i')
   root.append(a, b); document.body.prepend(root)
-  layers = { root, a, b }
-  followPanes()
+  layers = { root, a, b, checkPanes: followPanes() }
   return layers
 }
 
@@ -108,6 +107,7 @@ function followPanes() {
     if (event.propertyName === 'transform' && event.target.matches?.(PANES + ', .m-scene__pane')) schedule()
   })
   scan()
+  return schedule
 }
 
 /** The shape of the window, known before the layer shows: what Auto picks the picture by (the picture and its frost span the whole window). */
@@ -223,6 +223,9 @@ async function showLayer(next, { fade = reduced() ? 0 : 700 } = {}) {
   front = back
   shown = next
   shownBlur = currentBlur()
+  // The initial scan can finish while the first layer is still baking.
+  // Recheck the committed geometry once, without polling the idle window.
+  if (next.picture) l.checkPanes?.()
 }
 let showSeq = 0
 let underTimer = 0

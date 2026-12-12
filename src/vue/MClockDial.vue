@@ -24,7 +24,7 @@ watch(() => props.at, (at, before) => {
 // A reduced-motion switch or display:none may restart the animation between ticks.
 function syncHand(event) {
   const animation = event.target.getAnimations?.().find((a) => a.animationName === 'm-dial-sweep')
-  if (animation) animation.currentTime = Math.max(0, props.at - anchor.value)
+  if (animation) animation.currentTime = Math.max(0, Date.now() - anchor.value)
 }
 const ticks = Array.from({ length: 60 }, (_, i) => i)
 const QUARTERS = [[12, 0, -66], [3, 66, 0], [6, 0, 66], [9, -66, 0]]

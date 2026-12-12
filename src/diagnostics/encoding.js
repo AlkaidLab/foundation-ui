@@ -121,7 +121,8 @@ export function createLogByteDecoder() {
         return decodeLogLine(bytes)
       }
       const complete = bytes.subarray(0, end + 1)
-      pending = bytes.subarray(end + 1)
+      // A zero-length view still pins the entire delta across subsequent 304s.
+      pending = bytes.slice(end + 1)
       const text = decodeLogBytes(complete)
       if (!final) return text
       const rest = pending.length ? decodeLogLine(pending) : ''

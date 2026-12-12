@@ -221,7 +221,7 @@ onBeforeUnmount(offLogMenu)
 // reads after the first paint (m3e-whatwg-html-eventloop-20261106), when the layout is clean and the read costs nothing; the changes while following (new text, follow turned back on) keep the next-tick read, which already sits after
 // every write of that change.
 const toEnd = () => { const el = scroller.value; if (el) el.scrollTop = el.scrollHeight }
-function scrollEnd() { nextTick(toEnd) }
+function scrollEnd() { nextTick(() => { if (follow.value && session.value === null) toEnd() }) }
 let stopFirstScroll = () => {}
 // a jump made before that paint turned following off: the row it opened stays in view
 onMounted(() => { stopFirstScroll = afterFirstPaint(() => { if (follow.value) toEnd() }) }); onBeforeUnmount(() => stopFirstScroll())
@@ -241,7 +241,7 @@ function jumpTo(id) {
   })
 }
 function openSession(id) { session.value = id; follow.value = false; selected.value = new Set() }
-watch(() => props.text, () => { if (follow.value && session.value === null) scrollEnd() })
+watch(rows, () => { if (follow.value && session.value === null) scrollEnd() })
 watch(follow, (on) => { if (on) scrollEnd() })
 defineExpose({ jumpTo, openSession })
 </script>

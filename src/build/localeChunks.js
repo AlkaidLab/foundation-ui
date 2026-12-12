@@ -18,7 +18,7 @@ export function localeChunks(uiDir) {
     async load(id) {
       const pack = id.startsWith('\0' + packPrefix)
       if (!pack && id.replaceAll('\\', '/') !== registry) return
-      const { TEXT_CODES, TEXT_MODULES } = await import(pathToFileURL(registry).href)
+      const { TEXT_CODES, TEXT_MODULES, LANGUAGE_KEYWORDS } = await import(pathToFileURL(registry).href)
       if (pack) {
         const code = id.slice(packPrefix.length + 1)
         if (!TEXT_CODES.includes(code)) this.error('Unknown foundation-ui locale ' + code)
@@ -31,6 +31,7 @@ export function localeChunks(uiDir) {
         export * from './resolve.js'
         import { shallowReactive } from 'vue'
         import { createLocalePacks } from ${JSON.stringify(runtime)}
+        export const LANGUAGE_KEYWORDS = ${JSON.stringify(LANGUAGE_KEYWORDS)}
         export const TEXT_CODES = ${JSON.stringify(TEXT_CODES)}
         export const TEXT_MODULES = ${JSON.stringify(TEXT_MODULES)}
         export const { PARTIALS, loadLocale, partialFor, textTable } = createLocalePacks({${loaders.join(',\n')}}, shallowReactive({}))

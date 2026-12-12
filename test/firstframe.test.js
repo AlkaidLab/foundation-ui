@@ -73,8 +73,8 @@ test('the log viewer reads scrollHeight after the first paint at its first mount
   assert.ok(src.includes('const toEnd = () => { const el = scroller.value; if (el) el.scrollTop = el.scrollHeight }'), 'the tail scroll itself is unchanged')
   assert.ok(src.includes('onMounted(() => { stopFirstScroll = afterFirstPaint(() => { if (follow.value) toEnd() }) })'), 'the first mount reads after the paint, outside the mount task')
   assert.ok(!src.includes('onMounted(scrollEnd)'), 'no read of scrollHeight inside the mount')
-  assert.ok(src.includes('function scrollEnd() { nextTick(toEnd) }'), 'changes while following read after every write of that change')
-  assert.ok(src.includes('watch(() => props.text, () => { if (follow.value && session.value === null) scrollEnd() })'))
+  assert.ok(src.includes('function scrollEnd() { nextTick(() => { if (follow.value && session.value === null) toEnd() }) }'), 'changes while following read after every write of that change')
+  assert.ok(src.includes('watch(rows, () => { if (follow.value && session.value === null) scrollEnd() })'))
   assert.ok(src.includes('watch(follow, (on) => { if (on) scrollEnd() })'))
 })
 
