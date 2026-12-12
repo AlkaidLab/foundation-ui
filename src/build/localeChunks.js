@@ -29,10 +29,11 @@ export function localeChunks(uiDir) {
       const loaders = TEXT_CODES.map((code) => `${JSON.stringify(code)}: () => import(${JSON.stringify(packPrefix + code)})`)
       return `
         export * from './resolve.js'
+        import { shallowReactive } from 'vue'
         import { createLocalePacks } from ${JSON.stringify(runtime)}
         export const TEXT_CODES = ${JSON.stringify(TEXT_CODES)}
         export const TEXT_MODULES = ${JSON.stringify(TEXT_MODULES)}
-        export const { PARTIALS, loadLocale, partialFor, textTable } = createLocalePacks({${loaders.join(',\n')}})
+        export const { PARTIALS, loadLocale, partialFor, textTable } = createLocalePacks({${loaders.join(',\n')}}, shallowReactive({}))
       `
     },
   }

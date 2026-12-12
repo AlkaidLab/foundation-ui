@@ -1,4 +1,4 @@
-import { createLogByteDecoder, readLogResponse } from './encoding.js'
+import { createLogByteDecoder, decodeLogBytes, utf16Of } from './encoding.js'
 import { appendTail } from './logs.js'
 
 // One reader per host and retention policy. Offsets count bytes on disk,
@@ -11,17 +11,16 @@ export function createLogTail(request, { max = 4 * 1024 * 1024 } = {}) {
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     const size = Number(response.headers?.get('X-Log-Size'))
     const incremental = offset > 0 && response.headers?.get('X-Log-Range')?.trim().toLowerCase() === 'incremental'
-    let chunk
-    if (incremental && response.arrayBuffer) {
-      chunk = decoder.push(new Uint8Array(await response.arrayBuffer()))
-    } else {
-      chunk = await readLogResponse(response)
-      decoder = createLogByteDecoder()
-    }
+    const bytes = response.arrayBuffer ? new Uint8Array(await response.arrayBuffer()) : null
+    if (!incremental) decoder = createLogByteDecoder()
+    const chunk = !bytes ? await response.text() : incremental ? decoder.push(bytes) : decodeLogBytes(bytes)
     text = appendTail(text, chunk, { incremental, max })
     // A snapshot can end mid-character. Show its last line but replace it
     // with a fresh snapshot next time. Delta lines are buffered by the decoder.
-    offset = Number.isSafeInteger(size) && size > 0 && (incremental || chunk.endsWith('\n')) ? size : 0
+    // Wide logs require a whole-buffer decode. Bound an unterminated delta too.
+    const canResume = incremental ? decoder.pendingBytes <= max : chunk.endsWith('\n') && !(bytes && utf16Of(bytes))
+    offset = Number.isSafeInteger(size) && size > 0 && canResume ? size : 0
+    if (!offset) decoder = null
     return text
   }
   return () => pending ??= read().finally(() => { pending = null })

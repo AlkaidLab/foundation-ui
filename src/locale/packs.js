@@ -1,10 +1,9 @@
-import { shallowReactive } from 'vue'
 import { canonicalLocale, resolveTexts } from './texts/resolve.js'
 
 // English and Simplified Chinese are built into each component. Other locales
 // add one shared dictionary, including Traditional Chinese over the Chinese base.
-export function createLocalePacks(loaders) {
-  const PARTIALS = shallowReactive({})
+// The consuming app supplies its own Vue proxy, including in linked checkouts.
+export function createLocalePacks(loaders, PARTIALS) {
   const pending = new Map()
   const attempted = new Set()
 

@@ -33,3 +33,14 @@ test('tail bounds retained lines and restarts after an incomplete snapshot', asy
   assert.equal(await read(), 'legacy')
   assert.deepEqual(offsets, [0, 0, 9])
 })
+
+test('wide logs and excessively long unterminated lines restart at a bounded snapshot', async () => {
+  const offsets = []
+  const replies = [reply(Buffer.from('\ufeff字\n', 'utf16le'), 6), reply('a\n', 2), reply('012345', 8), reply('ok\n', 11)]
+  const read = createLogTail((offset) => { offsets.push(offset); return replies.shift() }, { max: 5 })
+  assert.equal(await read(), '字\n')
+  assert.equal(await read(), 'a\n')
+  assert.equal(await read(), 'a\n')
+  assert.equal(await read(), 'ok\n')
+  assert.deepEqual(offsets, [0, 0, 2, 0])
+})
