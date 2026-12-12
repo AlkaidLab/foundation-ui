@@ -6,8 +6,10 @@ import { usePageStamp } from './usePageStamp.js'
 import MButton from './MButton.vue'
 import MIconButton from './MIconButton.vue'
 import MBanner from './MBanner.vue'
+import MNotice from './MNotice.vue'
 import MEndpointList from './MEndpointList.vue'
 import { firewallCommand, reachOverview, reachView } from '../settings/reachability.js'
+import { remoteTexts } from './remoteTexts.js'
 import { failureWords, reachTexts } from '../settings/reachTexts.js'
 import { failureOf } from '../settings/remoteFlow.js'
 import { stepIcon, stepPhaseWord, stepTitle } from '../settings/networkCheck.js'
@@ -77,6 +79,7 @@ const base = computed(() => (props.report?.ports || []).find((p) => p.role === '
 
 <template>
   <section class="m-reacho" :aria-busy="loading && !running" :aria-label="label || T.overview.label">
+    <MNotice>{{ remoteTexts(locale).directHint }}</MNotice>
     <div class="m-reacho__bar">
       <small v-if="!stamped">{{ view?.checkedAt ? T.checkedAt.replace('{time}', view.checkedAt) : T.notChecked }}</small>
       <MButton variant="tonal" size="sm" icon="refresh" :loading="loading" @click="emit('recheck')">{{ loading ? (progress ? `${T.checking} ${progress.text}` : T.checking) : T.recheck }}</MButton>
@@ -98,7 +101,7 @@ const base = computed(() => (props.report?.ports || []).find((p) => p.role === '
             <div class="m-reacho__title"><b>{{ path.title }}</b><span class="m-reacho__word">{{ path.word }}</span></div>
             <p v-if="path.fact" class="m-reacho__fact">{{ path.fact }}</p>
           </div>
-          <div class="m-reacho__addr" :aria-label="path.addressLabel">
+          <div v-if="path.verdict !== 'none'" class="m-reacho__addr" :aria-label="path.addressLabel">
             <template v-if="path.address">
               <code><MBreakText :text="path.address" /></code>
               <MIconButton :icon="copied === path.address ? 'check' : 'content_copy'" :label="copied === path.address ? T.copied : T.overview.copyLabel.replace('{address}', path.address)" @click="copyText(path.address)" />

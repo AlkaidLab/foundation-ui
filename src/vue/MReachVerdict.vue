@@ -38,7 +38,7 @@ async function copyText(text) {
     </div>
     <template v-if="!compact">
       <ul v-if="path.evidence.length" class="m-reach__evidence"><li v-for="(e, i) in path.evidence" :key="i"><MIcon name="history" />{{ e }}</li></ul>
-      <div class="m-reach__address">
+      <div v-if="path.verdict !== 'none'" class="m-reach__address">
         <span>{{ path.addressLabel }}</span>
         <template v-if="path.address">
           <code><MBreakText :text="path.address" /></code>

@@ -57,7 +57,7 @@ export default {
     "address": "On one network the client finds this computer by itself; else type an address.",
     "pair": "Scan the code, or type the PIN the client shows.",
     "webaccess": "Optional. Pick who may open the WebUI panel; nothing changes unless you choose.",
-    "remote": "Only needed to stream to this computer from outside your home; most people do not need it.",
+    "remote": "Direct access in V+ and optional manual setup",
     "connect": "In the client, open this computer and choose Desktop.",
     "apps": "Optional. You can add them later on the apps page.",
     "hostdone": "Now the device you will play on: install a client, pair it, connect."
@@ -156,8 +156,8 @@ export default {
         "text": "Manage this computer from a browser on another device"
       },
       "remote": {
-        "title": "Remote streaming and networking",
-        "text": "Only needed to stream to this computer from outside your home; most people do not need it."
+        "title": "Remote streaming",
+        "text": "Direct access in V+ and optional manual setup"
       }
     }
   },
@@ -174,7 +174,7 @@ export default {
       "publicUnknown": "Public address: not detected yet",
       "upnpOn": "Router opens ports itself (UPnP): on",
       "upnpOff": "Router opens ports itself (UPnP): off",
-      "meshYes": "Mesh tool: {name} installed",
+      "meshYes": "Mesh adapter: {name}",
       "meshNo": "Mesh tool: not installed yet"
     },
     "recMesh": "Connect back over a mesh network",

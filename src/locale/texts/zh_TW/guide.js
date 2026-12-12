@@ -46,7 +46,7 @@ export default {
     "address": "在已安裝的客戶端與此裝置配對",
     "pair": "連線並配對",
     "webaccess": "手機和其他裝置訪問",
-    "remote": "遠端串流與組網",
+    "remote": "遠端串流",
     "connect": "試一下",
     "apps": "新增遊戲",
     "update": "更新方式"
@@ -57,7 +57,7 @@ export default {
     "address": "在同一網路裡客戶端會自動發現；發現不了就手動填一個地址。",
     "pair": "掃描二維碼，或輸入客戶端顯示的 PIN",
     "webaccess": "可選。選誰能開啟 WebUI 面板，不選就保持現狀。",
-    "remote": "出門在外串流回這臺電腦時才需要；多數人不用設定。",
+    "remote": "V+ 遠端直連與選用的手動設定",
     "connect": "在客戶端裡開啟這臺電腦，選擇 Desktop",
     "apps": "可選，以後也可以在應用頁新增",
     "hostdone": "接下來是你要玩遊戲的裝置：安裝客戶端、配對、連線。"
@@ -156,8 +156,8 @@ export default {
         "text": "在其他裝置的瀏覽器裡管理這臺電腦"
       },
       "remote": {
-        "title": "遠端串流與組網",
-        "text": "出門在外串流回這臺電腦時才需要；多數人不用設定。"
+        "title": "遠端串流",
+        "text": "V+ 遠端直連與選用的手動設定"
       }
     }
   },
@@ -174,7 +174,7 @@ export default {
       "publicUnknown": "公網地址：還沒有檢測到",
       "upnpOn": "路由器自動開放埠（UPnP）：已開啟",
       "upnpOff": "路由器自動開放埠（UPnP）：未開啟",
-      "meshYes": "組網工具：已裝 {name}",
+      "meshYes": "組網網卡：{name}",
       "meshNo": "組網工具：還沒有安裝"
     },
     "recMesh": "用組網連回來",
