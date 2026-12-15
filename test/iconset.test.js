@@ -1,9 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import path from 'node:path'
 import { ICONS } from '../src/icons/icons.js'
 import { NAMES } from '../src/icons/names.js'
 import { DEFAULT_ROOTS, scanResult, isSymbol } from '../scripts/scan-icons.mjs'
+import { tempFolder } from './helpers/tempFolder.js'
 
 // The glyphs are drawn from icons.js (SVG paths, no icon font): a name that is not in it draws nothing. The set is built from names.js and from everything the code asks for in this package,
 // the control panel and the Web UI (scripts/scan-icons.mjs, run by `npm run build:icons`); this test fails when a name that is used is not in the set or is not a Material Symbol at all.
@@ -34,11 +36,8 @@ test('the scan reads the roots of this package and of the products beside it', (
 })
 
 test('a name that is not a symbol is found in a choice between two icons, also when the condition has commas', async () => {
-  const fs = await import('node:fs')
-  const os = await import('node:os')
-  const path = await import('node:path')
   const { scanResult } = await import('../scripts/scan-icons.mjs')
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scan-'))
+  const dir = tempFolder('scan-')
   fs.writeFileSync(path.join(dir, 'x.js'), "export const a = { icon: ['android', 'ios'].includes(os) ? 'smartphone' : 'computer', tone: ok ? 'on' : 'off' }\n")
   fs.writeFileSync(path.join(dir, 'y.vue'), '<template><MIcon :icon="big ? \'zzz_none\' : \'home\'" /></template>\n')
   const { names, unknown } = scanResult([dir])
