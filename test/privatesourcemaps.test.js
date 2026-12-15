@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 import { privateSourcemaps, moveMaps } from '../src/build/privateSourcemaps.js'
 import { loadMap, mapFrames } from '../src/build/sourcemap.js'
+import { tempFolder } from './helpers/tempFolder.js'
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'fui-psm-'))
+const tmp = () => tempFolder('psm-')
 const files = (dir) => fs.readdirSync(dir, { recursive: true }).map(String).map((f) => f.split(path.sep).join('/')).sort()
 
 function project() {
