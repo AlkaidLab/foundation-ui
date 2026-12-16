@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import MIcon from './MIcon.vue'
 import { useModalBridge } from './useModalBridge.js'
 import { warmDialogRaster } from './warmDialogRaster.js'
@@ -13,6 +13,7 @@ const props = defineProps({
   persistent: { type: Boolean, default: false },
 })
 const emit = defineEmits(['cancel'])
+const titleId = useId()
 const dialog = ref(null)
 const body = ref(null)
 // the title and the actions stay; the body scrolls inside the dialog, with a fade at the edge that has more content
@@ -62,10 +63,10 @@ onBeforeUnmount(() => { watcher?.disconnect(); if (dialog.value?.open) dialog.va
 </script>
 
 <template>
-  <dialog ref="dialog" class="m-dialog" :aria-labelledby="'m-dialog-title'" @cancel="onCancel" @close="onClose" @click="onBackdrop">
+  <dialog ref="dialog" class="m-dialog" :aria-labelledby="titleId" @cancel="onCancel" @close="onClose" @click="onBackdrop">
     <div class="m-dialog__panel">
       <div v-if="icon" class="m-dialog__icon" :class="tone !== 'warning' && `m-dialog__icon--${tone}`"><MIcon :name="icon" fill /></div>
-      <h2 id="m-dialog-title" class="m-dialog__title">{{ title }}</h2>
+      <h2 :id="titleId" class="m-dialog__title">{{ title }}</h2>
       <div ref="body" class="m-dialog__body" :data-fade="fade || undefined" @scroll.passive="updateFade"><slot /></div>
       <div class="m-dialog__actions"><slot name="actions" /></div>
     </div>
