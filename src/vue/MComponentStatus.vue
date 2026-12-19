@@ -69,7 +69,7 @@ onBeforeUnmount(() => props.status.stop())
           <p>{{ T.ext.help[row.id] }}</p>
           <p class="m-comp__warn"><MIcon name="warning" />{{ fillDll(T.ext.mixWarning, row.id) }}</p>
         </details>
-        <ul v-if="row.result" class="m-comp__checks" :aria-label="summary(row.result)">
+        <ul v-if="row.result?.total" class="m-comp__checks" :aria-label="summary(row.result)">
           <li v-for="c in row.result.checks.filter((x) => x.result !== 'skip')" :key="c.id" :class="`is-${c.result}`"><MIcon :name="RESULT_ICON[c.result]" /><span>{{ labelOf(c) }}</span><b v-if="valueOf(c)">{{ valueOf(c) }}</b></li>
         </ul>
         <footer class="m-comp__actions">
