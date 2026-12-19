@@ -22,7 +22,9 @@ test('virtual display: missing, running, degraded, problem code, version mismatc
 
 test('USB/IP: unsupported is unknown, unsigned and wrong version are errors, not ready is a warning', () => {
   assert.equal(fromUsb({ supported: false }).state, 'unknown')
-  assert.equal(fromUsb({ supported: true, installed: false }).state, 'missing')
+  const missing = fromUsb({ supported: true, installed: false })
+  assert.equal(missing.state, 'missing')
+  assert.deepEqual(missing.checks, [])
   const good = fromUsb({ supported: true, installed: true, ready: true, version: '0.9.8.1', version_supported: true, signature: 'signed', signer: 'Microsoft' })
   assert.deepEqual([good.state, good.version], ['ok', '0.9.8.1'])
   assert.equal(fromUsb({ supported: true, installed: true, ready: true, version: '1', version_supported: true, signature: 'unsigned' }).state, 'error')

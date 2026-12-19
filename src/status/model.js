@@ -49,7 +49,7 @@ export function fromVdd(raw) {
 export function fromUsb(raw) {
   if (!raw || typeof raw !== 'object') return unknownRow('usb')
   if (raw.supported === false) return unknownRow('usb', 'unsupported')
-  if (raw.installed === false) return missingRow('usb', [check('installed', 'error')])
+  if (raw.installed === false) return missingRow('usb')
   const checks = [check('installed', 'ok')]
   checks.push(check('version', raw.version_supported === false ? 'error' : 'ok', raw.version_supported === false && raw.pinned_version ? `${str(raw.version)} → ${str(raw.pinned_version)}` : raw.version))
   checks.push(check('signed', raw.signature === 'signed' ? 'ok' : raw.signature === 'unsigned' || raw.signature === 'invalid' ? 'error' : 'skip', raw.signer))
