@@ -1,4 +1,6 @@
-// The words of the one feedback panel and of what opens it. Chinese is the original, English a plain translation; any other language reads the English.
+import { canonicalLocale } from '../locale/texts/resolve.js'
+
+// The words of the one feedback panel and of what opens it. Chinese is the original; languages without a translation use English.
 // The wording rule of the panel: 反馈 everywhere (never 报告给开发者, 提交反馈, 发送反馈给开发者, 反馈此处问题 side by side), what goes with a report is said in one place, and the panel never claims to send what it does not.
 const ZH = {
   title: '反馈', button: '反馈', lead: '私下发给开发者，不会公开，不需要账号。',
@@ -70,9 +72,48 @@ const EN = {
   sentReply: 'When the developers reply, you will see it in Status and notices.',
   replyOpen: 'View', replyTitle: 'Reply from the developers', replyAbout: 'Your feedback', replyUntitled: 'Feedback you sent', replyClose: 'Close', replyFixed: 'Fixed, coming in {version}',
 }
-const WORDS = { zh: ZH, en: EN }
-/** The words for a locale: Chinese for zh*, English for everything else. */
-export function feedbackTexts(locale = 'en') { return /^zh/i.test(String(locale)) ? ZH : EN }
+const KO = {
+  title: '피드백', button: '피드백', lead: '개발자에게만 전송되며 공개되지 않습니다. 계정은 필요하지 않습니다.',
+  context: '자동으로 포함되는 정보', contextPage: '페이지', contextError: '오류',
+  typeLabel: '유형', typeBug: '문제/충돌', typeSuggestion: '기능 제안', typeImprove: '사용성 개선', typeOther: '기타',
+  description: '설명', descriptionHint: '어떤 일이 있었고 어떻게 동작하길 기대했는지 적어 주세요', descriptionRequired: '어떤 일이 있었는지 한 문장으로 적어 주세요.',
+  attach: '피드백과 함께 전송',
+  logsTitle: '실행 로그', logsText: '문제를 파악할 수 있도록 개인정보를 제거한 실행 로그가 피드백과 함께 전송됩니다. ‘문제 자동 보고’ 설정과 관계없이 ‘전송’을 누르면 이 내용을 보내는 데 동의하는 것입니다.',
+  shotTitle: '스크린샷(선택)', shotHint: '스크린샷은 피드백과 함께 전송되며 개발자만 볼 수 있습니다. PNG, JPEG, WebP를 지원하며 {size}를 넘으면 자동으로 압축됩니다.',
+  shotAuto: '창에 표시된 PIN, 비밀번호, CDK, 주소, 이름을 자동으로 가렸습니다({n}곳).', shotAutoNone: '창에 표시된 PIN, 비밀번호, CDK, 주소, 이름을 확인했습니다. 가릴 내용이 없습니다.', shotOwn: '이 이미지는 자동으로 가려지지 않습니다. 전송하기 전에 미리보기에서 PIN, 비밀번호, 주소 등 가릴 부분을 드래그해 선택하세요.',
+  shotAdd: '이미지 선택', shotCapture: '창 캡처', shotRecapture: '다시 캡처', shotRemove: '제거', shotEdit: '미리보기 및 가리기', shotEditHide: '미리보기 접기', shotPaste: '이미지를 붙여넣을 수도 있습니다.', shotDrop: '이미지를 붙여넣거나 여기로 끌어다 놓을 수도 있습니다.', shotDropNow: '이미지를 놓아 추가하세요.',
+  shotErrType: 'PNG, JPEG, WebP 이미지만 첨부할 수 있습니다.', shotErrInput: '이 파일은 {size}를 넘습니다. 더 작은 이미지를 선택하세요.', shotErrUnreadable: '이미지를 읽을 수 없습니다. 다른 이미지를 선택하세요.', shotErrFit: '압축한 이미지도 {size}를 넘습니다. 더 작은 이미지를 선택하거나 첨부를 제거하세요.',
+  shotNotSent: '스크린샷은 전송되지 않았습니다. 텍스트와 실행 로그는 전송됐습니다.', shotLost: '저장 공간이 부족해 스크린샷을 저장하지 못했습니다. 텍스트와 실행 로그는 예정대로 전송됩니다.', shotAlt: '전송할 스크린샷', preview: '전송할 내용 보기', previewHide: '접기', previewTitle: '전송할 내용',
+  previewText: '텍스트', previewPage: '페이지', previewLogs: '실행 로그', previewLogsNote: '호스트는 실행 로그에서 경로, 주소, 이름, 비밀번호 등 민감한 정보를 제거한 뒤 전송합니다. 아래는 현재 페이지의 최근 로그 일부입니다. 로그를 읽을 수 없으면 텍스트만 전송됩니다.', previewNone: '표시할 로그가 없습니다.', previewContact: '연락처',
+  contact: '연락처(선택)', contactHint: '답변에만 사용되며 개발자만 볼 수 있습니다.',
+  offline: '인터넷에 연결되어 있지 않습니다. 피드백은 이 컴퓨터에 저장되며, 다시 연결되면 자동으로 전송됩니다.',
+  send: '전송', sendQueue: '저장하고 연결되면 전송', sending: '전송 중…', cancel: '취소', close: '닫기', done: '완료',
+  saveZip: '이 컴퓨터에 진단 ZIP 저장', saveZipHint: '파일만 저장하고 전송하지 않습니다.', github: '공개 논의: GitHub 이슈 등록',
+  sentTitle: '전송 완료', sentText: '전송한 피드백은 개발자만 볼 수 있습니다.', refLabel: '참조 번호',
+  queuedTitle: '저장됨: 연결되면 자동 전송', queuedText: '피드백을 이 컴퓨터에 저장했습니다. 연결이 복구되면 자동으로 전송되므로 별도로 할 일은 없습니다.',
+  queuedTitleLater: '저장됨: 나중에 자동으로 재전송',
+  queuedTextTimeout: '호스트가 {n}초 안에 응답하지 않았습니다. 로그와 스크린샷을 아직 업로드 중일 수 있습니다. 피드백을 이 컴퓨터에 저장했으며 나중에 자동으로 다시 전송합니다.',
+  queuedTextHost: '호스트에 연결할 수 없습니다. 피드백을 이 컴퓨터에 저장했으며 호스트에 연결되면 자동으로 다시 전송합니다.',
+  queuedTextStatus: '호스트에서 오류 {status}가 발생했습니다. 피드백을 이 컴퓨터에 저장했으며 나중에 자동으로 다시 전송합니다.',
+  droppedTitle: '피드백을 전송하지 못했습니다', droppedStatus: '호스트가 수신을 거부함(오류 {status})', droppedRefused: '호스트가 수신을 거부함', droppedAttempts: '여러 번 시도했지만 전달되지 않음', droppedAction: '다시 전송', droppedRow: '전송 실패: {why}',
+  attached: '함께 전송된 내용: ', attachedText: '텍스트', attachedLogs: '실행 로그', attachedShot: '스크린샷', attachedContact: '연락처',
+  limited: '짧은 시간에 피드백을 너무 많이 보냈습니다. 잠시 후 다시 시도하세요.', rejected: '피드백을 전송할 수 없습니다. 대신 진단 ZIP을 저장할 수 있습니다.',
+  zipSaved: '진단 ZIP을 저장했습니다', errorLead: '오류 정보도 함께 전송됩니다.',
+  decisionCrashTitle: '방금 문제가 발생했습니다', decisionCrashText: '어떤 일이 있었는지 개발자에게 알려 주시겠어요?', decisionSend: '피드백 보내기', decisionSkip: '무시',
+  card: '문제나 제안 보내기', cardText: '개발자에게만 전송되며 계정이 필요하지 않습니다.', cardButton: '피드백 보내기', cardLast: '최근 피드백: {state} #{ref}', cardLastSent: '전송 완료', cardLastQueued: '저장됨, 연결 대기 중', cardLastDropped: '전송 실패',
+  errorButton: '이 문제 알리기', here: '이 위치의 문제 알리기',
+  searchTitle: '문제나 제안 보내기', searchKeywords: EN.searchKeywords,
+  rowHint: '개인정보를 제거한 실행 로그와 함께 개발자에게만 전송됩니다.',
+  sentReply: '개발자가 답변하면 ‘상태 및 알림’에서 알려 드립니다.',
+  replyOpen: '보기', replyTitle: '개발자 답변', replyAbout: '내 피드백', replyUntitled: '보낸 피드백', replyClose: '닫기', replyFixed: '수정되었습니다. {version} 버전에 반영됩니다.',
+}
+const WORDS = { zh: ZH, en: EN, ko: KO }
+/** The words for a locale: Chinese for zh*, Korean for ko, English otherwise. */
+export function feedbackTexts(locale = 'en') {
+  const tag = String(locale)
+  if (/^zh/i.test(tag)) return WORDS.zh
+  return canonicalLocale(tag) === 'ko' ? WORDS.ko : WORDS.en
+}
 export const FEEDBACK_LOCALES = Object.freeze(Object.keys(WORDS))
 /** Why a report was given up on, in words: `info` = { reason: 'rejected' | 'attempts', status } (the record of telemetry/send.js droppedOf, or the event onReportDropped delivers). */
 export const droppedWhy = (F, info) => (info?.reason === 'attempts' ? F.droppedAttempts : info?.status ? F.droppedStatus.replace('{status}', String(info.status)) : F.droppedRefused)
