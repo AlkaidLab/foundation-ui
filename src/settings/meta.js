@@ -80,6 +80,7 @@ export const SETTING_META = Object.freeze({
   vdd_headless_create: S(2, false),
   vdd_reuse: S(2, false),
   variable_refresh_rate: S(2, false),
+  vrr_dynamic_bitrate: S(2, false), // VRR low-cadence bitrate compensation (experimental, NVENC only)
   minimum_fps_target: N(3, 0, 0, 240, 1, ' FPS', { off: 0, offText: 'auto' }),
   input_activity_boost: S(3, true), // raise the stream FPS for a short window after input
   input_activity_boost_fps: F(3, 60),

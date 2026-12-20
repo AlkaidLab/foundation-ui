@@ -59,6 +59,8 @@ test('DT3 mapping: moved keys land where the brief puts them', () => {
   assert.equal(at('encoder'), 'encoders/encoder')
   for (const key of ['nvenc_preset', 'qsv_preset', 'amd_quality', 'sw_tune', 'vt_coder', 'min_threads']) assert.equal(at(key), 'encoders/advanced')
   assert.equal(at('vdd_keep_enabled'), 'virtual/device')
+  assert.equal(at('variable_refresh_rate'), 'output/mode')
+  assert.equal(at('vrr_dynamic_bitrate'), 'output/mode')
   assert.equal(at('nvenc_vdd_force_vsync'), 'advanced/sync', 'the NVIDIA vsync card is an advanced setting even though its name says nvenc')
   assert.equal(at('mat_live'), 'advanced/sync')
   assert.equal(at('adapter_name'), 'advanced/gpu')
