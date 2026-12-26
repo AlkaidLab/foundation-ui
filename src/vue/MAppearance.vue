@@ -73,6 +73,16 @@ const THUMBS = Object.fromEntries(wallpaperIds().map((id) => [id, WALLPAPERS[id]
 const col = computed(() => opts([['wallpaper', 'fromWallpaper', 'palette'], ['preset', 'preset', 'colors'], ['custom', 'custom', 'colorize']]))
 const FACES = CLOCK_FACES
 const faceName = (f) => T.value[`face${f[0].toUpperCase()}${f.slice(1)}`]
+function onFaceKey(event, index) {
+  if (event.altKey) return
+  const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1
+    : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0
+  if (!step) return
+  event.preventDefault()
+  const next = (index + step + FACES.length) % FACES.length
+  ap.set({ clockFace: FACES[next] })
+  event.currentTarget.parentElement.querySelectorAll('.m-ap__face')[next]?.focus()
+}
 // the sizes this window offers (特大 needs room beside the clock: appearance.js clockSizesOffered)
 const winWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 1280)
 const onWin = () => { winWidth.value = window.innerWidth }
@@ -313,7 +323,11 @@ const applyUrl = () => ap.set({ background: 'wallpaper', source: 'url', url: url
       <template v-if="s.overview === 'dock'">
         <h4>{{ T.clockFace }}</h4>
         <div class="m-ap__faces" role="radiogroup" :aria-label="T.clockFace">
-          <button v-for="f in FACES" :key="f" type="button" role="radio" class="m-ap__face" :class="{ 'is-on': s.clockFace === f }" :aria-checked="s.clockFace === f" @click="ap.set({ clockFace: f })"><span class="m-ap__facepreview"><MDockClock :face="f" :locale="locale" :seconds="s.clockSeconds" preview /></span><span class="m-ap__facename">{{ faceName(f) }}</span></button>
+          <button v-for="(f, index) in FACES" :key="f" type="button" role="radio" class="m-ap__face"
+            :class="{ 'is-on': s.clockFace === f }" :aria-checked="s.clockFace === f" :tabindex="s.clockFace === f ? 0 : -1"
+            @click="ap.set({ clockFace: f })" @keydown="onFaceKey($event, index)">
+            <span class="m-ap__facepreview"><MDockClock :face="f" :locale="locale" :seconds="s.clockSeconds" preview /></span><span class="m-ap__facename">{{ faceName(f) }}</span>
+          </button>
         </div>
         <h4>{{ T.clockSize }}</h4>
         <MSeg block :model-value="effectiveClockSize(s.clockSize, winWidth)" :label="T.clockSize" :options="sizeOpts" @update:model-value="(v) => ap.set({ clockSize: v })" />
