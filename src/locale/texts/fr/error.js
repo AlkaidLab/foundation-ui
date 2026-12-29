@@ -1,5 +1,7 @@
 export default
 {
+  "privacySaveFailed": "Impossible de confirmer la modification des paramètres de confidentialité. Vérifiez la connexion à l’hôte et réessayez.",
+  "remoteUsage": "Pour l’accès distant, nous relevons le type de connexion, le nombre de nœuds et d’appareils, les résultats des invitations et autorisations, du démarrage et de la reprise du service et du renouvellement des identifiants. Les adresses, clés et codes d’appairage sont exclus.",
   "title": "Quelque chose s'est mal passé",
   "titleSoft": "Une erreur a été enregistrée",
   "lead": "La page a rencontré une erreur qu'elle ne pouvait pas traiter. Rien n'a été envoyé.",

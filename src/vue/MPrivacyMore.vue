@@ -24,7 +24,7 @@ const previewState = ref('idle')
 const preview = ref({ events: [], envelope: null, endpoint: '' })
 const parts = computed(() => [
   ...(props.errors ? [{ id: 'errors', title: E.value.errorsRow, collected: E.value.errorsCollected, kept: E.value.errorsKept }] : []),
-  ...(props.consent ? [{ id: 'usage', title: E.value.usageRow, collected: E.value.usageCollected, kept: E.value.usageKept }] : []),
+  ...(props.consent ? [{ id: 'usage', title: E.value.usageRow, collected: [E.value.usageCollected, E.value.remoteUsage].join(' '), kept: E.value.usageKept }] : []),
 ])
 const previewText = computed(() => JSON.stringify({ ...(preview.value.endpoint ? { to: preview.value.endpoint } : {}), ...(preview.value.envelope || {}), events: preview.value.events }, null, 2))
 async function openPreview() {

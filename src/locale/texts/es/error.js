@@ -1,5 +1,7 @@
 export default
 {
+  "privacySaveFailed": "No se pudo confirmar el cambio de privacidad. Comprueba la conexión con el equipo anfitrión e inténtalo de nuevo.",
+  "remoteUsage": "Para el acceso remoto se registran el tipo de conexión, la cantidad de nodos y dispositivos y los resultados de invitaciones, autorizaciones, inicio y recuperación del servicio y renovación de credenciales. Se excluyen direcciones, claves y códigos de emparejamiento.",
   "title": "Algo salió mal",
   "titleSoft": "Se registró un error",
   "lead": "La página encontró un error que no pudo tratar. No se envió nada.",
