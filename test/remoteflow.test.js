@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import { normalizeReport } from '../src/settings/reachability.js'
 import { endpointFor, failureOf, portResults, portRun, testOutcome, upnpOutcome, watchRestart } from '../src/settings/remoteFlow.js'
 import { failureWords, reachTexts } from '../src/settings/reachTexts.js'
+import { LOCALE_CODES, partialFor } from '../src/locale/texts/index.js'
 import { remoteTexts } from '../src/vue/remoteTexts.js'
 import { pickLanAddresses } from '../src/vue/guideModel.js'
 import { createReachability } from '../src/vue/useReachability.js'
@@ -127,6 +128,19 @@ test('the target address of a port forward is a LAN address, never a mesh one', 
   assert.equal(pickLanAddresses(list).length, 2) // a phone on the mesh may use the mesh address: only the port-forward target is LAN only
   assert.equal(pickLanAddresses([{ name: 'Ethernet 2', address: '10.99.8.70' }, { name: 'Ethernet', address: '192.168.1.20' }], { exclude: ['10.99.8.70'], lanOnly: true })[0].address, '192.168.1.20')
   assert.equal(pickLanAddresses([{ name: 'ZeroTier One', address: '10.99.8.70' }], { lanOnly: true })[0].address, '10.99.8.70') // nothing else: it is still better than none
+})
+
+test('remote access explains direct connections and discovery in every locale', () => {
+  for (const code of LOCALE_CODES) {
+    const texts = remoteTexts(code)
+    const { relay } = texts
+    assert.match(texts.directHint, /Moonlight/, code)
+    if (code !== 'en' && code !== 'zh') assert.deepEqual(partialFor(code, 'remote').relay, relay, code)
+    assert.deepEqual(Object.keys(relay).sort(), ['button', 'current', 'invitation', 'model', 'title'], code)
+    assert.ok(Object.values(relay).every(value => value.trim()), code)
+    assert.match(relay.current, /Foundation Sunshine.*P2P/, code)
+  }
+  assert.match(remoteTexts('zh').relay.current, /不中转串流数据/)
 })
 
 test('the words: 注意 for the heads-up, both languages carry the same keys', () => {

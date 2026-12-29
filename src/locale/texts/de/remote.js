@@ -1,5 +1,12 @@
 export default
 {
+  "relay": {
+    "button": "Relay- und Netzwerkpartner",
+    "title": "Partner für Streaming-Relays und Netzwerkbeschleunigung gesucht",
+    "current": "Foundation Sunshine unterstützt derzeit nur direkte P2P-Verbindungen. Öffentliche Knoten helfen Geräten, einander zu finden, leiten aber keine Streams weiter.",
+    "model": "Gemeinsam mit Partnern möchten wir Routenoptimierung und Relays aus dem Online-Gaming für das Streaming nutzen. So könnten wir auch ohne direkte Verbindung Streaming ermöglichen und die Latenz zwischen Netzen senken.",
+    "invitation": "Sie haben Erfahrung in diesem Bereich oder eine Idee, wie Sie das Projekt unterstützen könnten? Wir freuen uns auf Ihre Nachricht."
+  },
   "close": "Schließen",
   "title": "Fernzugriff",
   "mode": "Verbindung",

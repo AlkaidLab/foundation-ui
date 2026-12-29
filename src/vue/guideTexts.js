@@ -21,7 +21,7 @@ const EN = {
     address: 'On one network the client finds this computer by itself; else type an address.',
     pair: 'Scan the code, or type the PIN the client shows.',
     webaccess: 'Optional. Pick who may open the WebUI panel; nothing changes unless you choose.',
-    remote: 'Direct access in V+ and optional manual setup',
+    remote: 'Direct access in Moonlight and optional manual setup',
     connect: 'In the client, open this computer and choose Desktop.',
     apps: 'Optional. You can add them later on the apps page.',
     update: '',
@@ -41,7 +41,7 @@ const EN = {
     start: 'Start using', save: 'Save', optional: 'Optional: set up when you need it', optionalNote: 'None of these is required. You can start without them.', advanced: 'Advanced', back: 'Done', open: 'Set up',
     items: {
       appearance: { title: 'Theme colour & background', text: 'Wallpaper, theme colour and blur' }, motion: { title: 'Animations', text: 'How strong the interface animations are' }, setup: { title: 'Display and HDR', text: 'Graphics card, the display to stream, HDR' },
-      webaccess: { title: 'Web management', text: 'Manage this computer from a browser on another device' }, remote: { title: 'Remote streaming', text: 'Direct access in V+ and optional manual setup' },
+      webaccess: { title: 'Web management', text: 'Manage this computer from a browser on another device' }, remote: { title: 'Remote streaming', text: 'Direct access in Moonlight and optional manual setup' },
     },
   },
   remoteGuide: {
@@ -76,7 +76,7 @@ const ZH = {
     address: '在同一网络里客户端会自动发现；发现不了就手动填一个地址。',
     pair: '扫描二维码，或输入客户端显示的 PIN',
     webaccess: '可选。选谁能打开 WebUI 面板，不选就保持现状。',
-    remote: 'V+ 异地直连和可选的手动设置',
+    remote: 'Moonlight 异地直连和可选的手动设置',
     connect: '在客户端里打开这台电脑，选择 Desktop',
     apps: '可选，以后也可以在应用页添加',
     update: '',
@@ -96,7 +96,7 @@ const ZH = {
     start: '开始使用', save: '保存', optional: '可选：需要时再设置', optionalNote: '都不是必须的，不设置也能直接使用。', advanced: '高级', back: '完成', open: '设置', 
     items: {
       appearance: { title: '主题色与背景', text: '壁纸、主题色和背景模糊' }, motion: { title: '动效', text: '界面动画的强弱' }, setup: { title: '显示与 HDR', text: '显卡、串流用的显示器、HDR' },
-      webaccess: { title: '网页远程管理', text: '在其他设备的浏览器里管理这台电脑' }, remote: { title: '远程串流', text: 'V+ 异地直连和可选的手动设置' },
+      webaccess: { title: '网页远程管理', text: '在其他设备的浏览器里管理这台电脑' }, remote: { title: '远程串流', text: 'Moonlight 异地直连和可选的手动设置' },
     },
   },
   remoteGuide: {

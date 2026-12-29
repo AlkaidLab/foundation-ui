@@ -1,5 +1,12 @@
 export default
 {
+  "relay": {
+    "button": "Partenariat réseau et relais",
+    "title": "Partenaires pour le relais des flux et l’accélération réseau",
+    "current": "Foundation Sunshine prend actuellement en charge uniquement les connexions P2P directes. Les nœuds publics aident les appareils à se trouver sans relayer les flux.",
+    "model": "Avec nos partenaires, nous aimerions adapter au streaming les techniques d’optimisation des itinéraires et de relais utilisées dans les jeux en ligne. L’objectif est de permettre la connexion quand le lien direct échoue et de réduire la latence entre les réseaux.",
+    "invitation": "Si vous travaillez dans ce domaine ou avez des idées pour soutenir le projet, nous serions ravis d’en discuter avec vous."
+  },
   "close": "Fermer",
   "title": "Accès à distance",
   "mode": "Connexion",

@@ -1,10 +1,17 @@
 import { textTable } from '../locale/texts/index.js'
 // The words of the remote access tutorials (the optional step of the first-run flow, and the same tutorials from 串流设置 › 网络 and from 帮助): over the
 // internet with UPnP or a port forward, and over a mesh network (Tailscale, ZeroTier or EasyTier).
-// Chinese and English; any other language reads English.
+// The locale tables supply translations, with English as the fallback.
 
 const EN = {
-  directHint: 'On supported hosts, pair on the same local network and approve remote access once if prompted. When away, tap the host in V+ to try a direct connection. No manual network setup or VPN is needed.',
+  relay: {
+    button: 'Relay and acceleration partners',
+    title: 'Partners for stream relays and network acceleration',
+    current: 'Foundation Sunshine currently supports direct P2P connections only. Public nodes help devices find each other but do not relay streams.',
+    model: 'We’d like to work with partners to bring the routing and relay technology used in game acceleration services to remote streaming. Our goal is to help users connect when a direct connection fails and reduce latency across networks.',
+    invitation: 'If you work in this field or have ideas for supporting the project, we’d love to hear from you.',
+  },
+  directHint: 'On supported hosts, pair on the same local network and approve remote access once if prompted. When away, tap the host in a compatible Moonlight client to try a direct connection. No manual network setup or VPN is needed.',
   close: 'Close', title: 'Remote access', mode: 'Connection',
   modes: { lan: 'Local streaming', public: 'Over the internet', mesh: 'Manual mesh setup' },
   modeText: {
@@ -90,7 +97,14 @@ const EN = {
 }
 
 const ZH = {
-  directHint: '主机支持异地直连时，同网配对并按提示授权一次。以后在异地直接点 V+ 主机卡片即可尝试直连，无需手动组网或开启 VPN。',
+  relay: {
+    button: '中继与加速合作',
+    title: '寻找串流中继与网络加速合作伙伴',
+    current: 'Foundation Sunshine 目前仅支持 P2P 直连。公共节点帮助设备互相发现，不中转串流数据。',
+    model: '我们希望和合作伙伴一起，把游戏加速器常用的线路优化和中继技术用在远程串流上，让无法直连的设备也能建立连接，让跨网串流更流畅。',
+    invitation: '如果您在网络加速或串流中继方面有经验，或是有意支持这个项目，期待与您交流。',
+  },
+  directHint: '主机支持异地直连时，同网配对并按提示授权一次。以后在异地，打开支持直连的 Moonlight 客户端，点选主机即可尝试直连，无需手动组网或开启 VPN。',
   close: '关闭', title: '远程访问', mode: '连接方式',
   modes: { lan: '同网串流', public: '公网', mesh: '手动组网' },
   modeText: {

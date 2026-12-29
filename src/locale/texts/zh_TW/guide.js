@@ -57,7 +57,7 @@ export default {
     "address": "在同一網路裡客戶端會自動發現；發現不了就手動填一個地址。",
     "pair": "掃描二維碼，或輸入客戶端顯示的 PIN",
     "webaccess": "可選。選誰能開啟 WebUI 面板，不選就保持現狀。",
-    "remote": "V+ 遠端直連與選用的手動設定",
+    "remote": "Moonlight 遠端直連與選用的手動設定",
     "connect": "在客戶端裡開啟這臺電腦，選擇 Desktop",
     "apps": "可選，以後也可以在應用頁新增",
     "hostdone": "接下來是你要玩遊戲的裝置：安裝客戶端、配對、連線。"
@@ -157,7 +157,7 @@ export default {
       },
       "remote": {
         "title": "遠端串流",
-        "text": "V+ 遠端直連與選用的手動設定"
+        "text": "Moonlight 遠端直連與選用的手動設定"
       }
     }
   },

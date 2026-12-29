@@ -102,7 +102,8 @@ test('an optional adapter is independent of local streaming, approval and direct
     assert.equal(mesh.icon, 'info')
     assert.equal(mesh.address, '')
     assert.deepEqual(mesh.notes, [])
-    assert.match(mesh.fact, /V\+/)
+    assert.match(mesh.fact, /Moonlight/)
+    assert.doesNotMatch(mesh.fact, /V\+/)
   }
   assert.equal(lanView(listeners, {}, 'zh').verdict, 'listening')
 })
