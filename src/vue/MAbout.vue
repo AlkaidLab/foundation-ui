@@ -3,6 +3,9 @@ import { computed, onBeforeUnmount, ref, toRef, watch } from 'vue'
 import MPage from './MPage.vue'
 import MSection from './MSection.vue'
 import MGroup from './MGroup.vue'
+import MNotice from './MNotice.vue'
+import { privacySaving, privacySaveFailed } from './useTelemetryConsent.js'
+import { HOST_CONSENT_KEY, HOST_ERRORS_KEY } from '../telemetry/consent.js'
 import MItem from './MItem.vue'
 import MIcon from './MIcon.vue'
 import MChip from './MChip.vue'
@@ -337,9 +340,10 @@ const team = computed(() => TEAM.map((p) => ({ ...p, founder: p.login === FOUNDE
 
     <MSection v-if="consent || errors" :title="E.consentSection">
       <MGroup>
-        <MSwitchItem v-if="errors" :model-value="errors === 'on'" icon="bug_report" :title="E.errorsRow" :text="E.errorsRowText" data-privacy="errors" @update:model-value="(v) => emit('errors', v ? 'on' : 'off')" />
-        <MSwitchItem v-if="consent" :model-value="consent === 'on'" icon="query_stats" :title="E.usageRow" :text="E.usageRowText" data-privacy="usage" @update:model-value="(v) => emit('consent', v ? 'on' : 'off')" />
+        <MSwitchItem v-if="errors" :model-value="errors === 'on'" icon="bug_report" :title="E.errorsRow" :text="E.errorsRowText" data-privacy="errors" :pending="privacySaving === HOST_ERRORS_KEY" :disabled="!!privacySaving" @update:model-value="(v) => emit('errors', v ? 'on' : 'off')" />
+        <MSwitchItem v-if="consent" :model-value="consent === 'on'" icon="query_stats" :title="E.usageRow" :text="E.usageRowText" data-privacy="usage" :pending="privacySaving === HOST_CONSENT_KEY" :disabled="!!privacySaving" @update:model-value="(v) => emit('consent', v ? 'on' : 'off')" />
       </MGroup>
+      <MNotice v-if="privacySaveFailed" tone="error">{{ E.privacySaveFailed }}</MNotice>
       <MPrivacyMore :errors="errors" :consent="consent" :locale="locale" :preview-loader="previewLoader" />
     </MSection>
 

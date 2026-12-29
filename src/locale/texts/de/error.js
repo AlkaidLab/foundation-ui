@@ -1,5 +1,7 @@
 export default
 {
+  "privacySaveFailed": "Die Änderung der Datenschutzeinstellungen konnte nicht bestätigt werden. Prüfen Sie die Verbindung zum Host und versuchen Sie es erneut.",
+  "remoteUsage": "Beim Fernzugriff erfassen wir Verbindungsart, Anzahl der Knoten und Geräte sowie Ergebnisse von Einladungen, Freigaben, Dienststarts, Wiederherstellungen und der Aktualisierung von Zugangsdaten. Adressen, Schlüssel und Kopplungscodes sind ausgeschlossen.",
   "title": "Etwas ist schiefgelaufen",
   "titleSoft": "Ein Fehler wurde aufgezeichnet",
   "lead": "Die Seite ist auf einen Fehler gestoßen, den sie nicht behandeln konnte. Es wurde nichts gesendet.",

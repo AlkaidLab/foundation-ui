@@ -24,8 +24,9 @@ export const ERRORS_STATES = Object.freeze(['on', 'off'])
 /** Whether the first run's one-time notice about what is sent (error reports and usage statistics) was shown. A new key: the earlier notice named error reports only and does not count for this one. */
 export const ERRORS_NOTICE_KEY = 'foundation-ui.telemetry.notice'
 
-const truthy = (value) => value === true || value === 'on' || value === 'true' || value === '1' || value === 1
-const falsy = (value) => value === false || value === 'off' || value === 'false' || value === '0' || value === 0
+// Keep config spellings in sync with consent_from_config in Sunshine.
+const truthy = (value) => value === true || value === 'on' || value === 'true' || value === '1' || value === 1 || value === 'enabled' || value === 'yes'
+const falsy = (value) => value === false || value === 'off' || value === 'false' || value === '0' || value === 0 || value === 'disabled' || value === 'no'
 
 /** Usage statistics: 'on' | 'off', else the default (nothing, unknown, or the retired 'ask'). */
 export const normalizeConsent = (value) => (truthy(value) ? 'on' : falsy(value) ? 'off' : USAGE_STATS_DEFAULT)

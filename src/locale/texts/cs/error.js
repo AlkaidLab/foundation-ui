@@ -1,4 +1,6 @@
 export default {
+  "privacySaveFailed": "Uložení nastavení soukromí se nepodařilo potvrdit. Zkontrolujte připojení k hostiteli a zkuste to znovu.",
+  "remoteUsage": "U vzdáleného přístupu sledujeme typ připojení, počty uzlů a zařízení, výsledky pozvánek a schválení, spuštění a obnovení služby a aktualizace přihlašovacích údajů. Adresy, klíče ani párovací kódy nesbíráme.",
   "title": "Něco se pokazilo",
   "titleSoft": "Chyba byla zaznamenána",
   "lead": "Stránka narazila na chybu, kterou nedokázala zpracovat. Nikam nic nebylo odesláno.",

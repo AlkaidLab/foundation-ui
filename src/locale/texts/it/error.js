@@ -1,5 +1,7 @@
 export default
 {
+  "privacySaveFailed": "Impossibile confermare la modifica delle impostazioni sulla privacy. Controlla la connessione all’host e riprova.",
+  "remoteUsage": "Per l’accesso remoto registriamo il tipo di connessione, il numero di nodi e dispositivi e gli esiti di inviti, autorizzazioni, avvio e ripristino del servizio e aggiornamento delle credenziali. Sono esclusi indirizzi, chiavi e codici di abbinamento.",
   "title": "Qualcosa è andato storto",
   "titleSoft": "È stato registrato un errore",
   "lead": "La pagina ha incontrato un errore che non ha saputo gestire. Non è stato inviato nulla.",

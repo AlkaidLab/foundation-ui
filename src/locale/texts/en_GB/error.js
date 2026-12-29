@@ -1,4 +1,6 @@
 export default {
+  "privacySaveFailed": "Could not confirm the privacy change. Check the host connection and try again.",
+  "remoteUsage": "Remote access statistics include the connection type, node and device counts, invitation and approval outcomes, and core startup, recovery and credential refresh results. They exclude addresses, keys and pairing codes.",
   "title": "Something went wrong",
   "titleSoft": "An error was recorded",
   "lead": "The page hit an error it could not handle. Nothing was sent anywhere.",

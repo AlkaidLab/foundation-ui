@@ -1,6 +1,8 @@
 import { textTable } from '../locale/texts/index.js'
 // The words of the error surface and of the two privacy choices (error reports, usage statistics): Chinese and English; any other language reads English.
 const EN = {
+  privacySaveFailed: 'Could not confirm the privacy change. Check the host connection and try again.',
+  remoteUsage: 'Remote access statistics include the connection type, node and device counts, invitation and approval outcomes, and core startup, recovery and credential refresh results. They exclude addresses, keys and pairing codes.',
   title: 'Something went wrong', titleSoft: 'An error was recorded', lead: 'The page hit an error it could not handle. Nothing was sent anywhere.',
   more: '{n} more errors happened after this one.', details: 'Details', noStack: 'No further details.',
   back: 'Back to the previous page', home: 'Back to the overview', restart: 'Restart Sunshine', copy: 'Copy', copied: 'Copied the error report', download: 'Download', downloaded: 'Saved the error report', report: 'Report to the developers', close: 'Close',
@@ -50,6 +52,8 @@ const EN = {
   previewFailed: 'The host did not answer, so the records cannot be shown.',
 }
 const ZH = {
+  privacySaveFailed: '未能确认隐私设置已保存，请检查主机连接后重试。',
+  remoteUsage: '远程连接还统计连接类型、节点和设备数量、邀请和授权结果，以及组网服务启动、恢复和凭据刷新情况。不包含地址、密钥或配对码。',
   title: '出错了', titleSoft: '记录了一个错误', lead: '页面遇到了无法处理的错误。没有任何内容被发送出去。',
   more: '此后又发生了 {n} 个错误。', details: '详细信息', noStack: '没有更多信息。',
   back: '返回上一页', home: '返回概览', restart: '重启 Sunshine', copy: '复制', copied: '已复制错误报告', download: '下载', downloaded: '已保存错误报告', report: '报告给开发者', close: '关闭',

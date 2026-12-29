@@ -1,5 +1,7 @@
 export default
 {
+  "privacySaveFailed": "Não foi possível confirmar a alteração de privacidade. Verifique a conexão com o host e tente novamente.",
+  "remoteUsage": "Para o acesso remoto, registramos o tipo de conexão, o número de nós e dispositivos e os resultados de convites, autorizações, inicialização e recuperação do serviço e renovação de credenciais. Não incluímos endereços, chaves ou códigos de pareamento.",
   "title": "Algo deu errado",
   "titleSoft": "Um erro foi registrado",
   "lead": "A página encontrou um erro que não conseguiu tratar. Nada foi enviado.",

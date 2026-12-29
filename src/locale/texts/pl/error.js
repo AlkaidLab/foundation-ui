@@ -1,4 +1,6 @@
 export default {
+  "privacySaveFailed": "Nie udało się potwierdzić zmiany ustawień prywatności. Sprawdź połączenie z hostem i spróbuj ponownie.",
+  "remoteUsage": "Dla dostępu zdalnego rejestrujemy typ połączenia, liczbę węzłów i urządzeń, wyniki zaproszeń i autoryzacji, uruchamiania i odzyskiwania usługi oraz odświeżania poświadczeń. Pomijamy adresy, klucze i kody parowania.",
   "title": "Coś poszło nie tak",
   "titleSoft": "Zarejestrowano błąd",
   "lead": "Strona napotkała błąd, którego nie mogła obsłużyć. Nic nigdzie nie wysłano.",

@@ -1,4 +1,6 @@
 export default {
+  "privacySaveFailed": "Gizlilik ayarlarının kaydedildiği doğrulanamadı. Ana bilgisayar bağlantısını kontrol edip tekrar deneyin.",
+  "remoteUsage": "Uzaktan erişimde bağlantı türü, düğüm ve cihaz sayıları, davet ve onay sonuçları, hizmetin başlatılması ve kurtarılması ile kimlik bilgilerinin yenilenmesine ilişkin sonuçlar kaydedilir. Adresler, anahtarlar ve eşleştirme kodları dahil edilmez.",
   "title": "Bir şeyler ters gitti",
   "titleSoft": "Bir hata kaydedildi",
   "lead": "Sayfa başa çıkamadığı bir hatayla karşılaştı. Hiçbir yere bir şey gönderilmedi.",

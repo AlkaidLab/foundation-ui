@@ -1,4 +1,6 @@
 export default {
+  "privacySaveFailed": "Det gick inte att bekräfta ändringen av integritetsinställningarna. Kontrollera anslutningen till värden och försök igen.",
+  "remoteUsage": "För fjärråtkomst registreras anslutningstyp, antal noder och enheter, resultat av inbjudningar och godkännanden, tjänstens start och återställning samt uppdatering av inloggningsuppgifter. Adresser, nycklar och parkopplingskoder ingår inte.",
   "title": "Något gick fel",
   "titleSoft": "Ett fel har registrerats",
   "lead": "Sidan drabbades av ett fel som den inte kunde hantera. Inget har skickats någonstans.",
