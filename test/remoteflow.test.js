@@ -160,7 +160,7 @@ test('remote access explains direct connections and discovery in every locale', 
     const { relay } = texts
     assert.match(texts.directHint, /Moonlight/, code)
     if (code !== 'en' && code !== 'zh') assert.deepEqual(partialFor(code, 'remote').relay, relay, code)
-    assert.deepEqual(Object.keys(relay).sort(), ['button', 'current', 'invitation', 'model', 'title'], code)
+    assert.deepEqual(Object.keys(relay).sort(), ['button', 'contact', 'current', 'invitation', 'model', 'title'], code)
     assert.ok(Object.values(relay).every(value => value.trim()), code)
     assert.match(relay.current, /Foundation Sunshine.*P2P/, code)
   }

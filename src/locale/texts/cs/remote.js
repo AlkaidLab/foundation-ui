@@ -1,6 +1,7 @@
 export default {
   "relay": {
-    "button": "Spolupráce na zrychlení sítě",
+    "button": "Spolupráce",
+    "contact": "Kontaktní e-mail",
     "title": "Hledáme partnery pro přenos streamů a zrychlení sítě",
     "current": "Foundation Sunshine zatím podporuje pouze přímé spojení P2P. Veřejné uzly pomáhají zařízením najít se navzájem, ale streamy nepřenášejí.",
     "model": "Společně s partnery bychom rádi využili při streamování optimalizaci tras a přenos přes zprostředkující uzly, jak je známe z online her. Chceme umožnit připojení i tam, kde přímé spojení nefunguje, a snížit latenci mezi sítěmi.",
