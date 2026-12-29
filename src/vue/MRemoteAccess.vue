@@ -58,7 +58,7 @@ const openLink = (url) => (props.callbacks.openLink ? props.callbacks.openLink(u
 
 <template>
   <div class="m-remote">
-    <MNotice v-if="!hideChoice">{{ T.directHint }}</MNotice>
+    <MNotice v-if="!hideChoice">{{ T.directHint }}<br />{{ T.relay.current }}</MNotice>
     <MChoiceCards v-if="!hideChoice" v-model="mode" :options="modeOptions" :label="T.mode" :columns="3" />
 
     <!-- over the internet -->
