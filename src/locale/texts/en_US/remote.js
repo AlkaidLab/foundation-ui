@@ -1,6 +1,7 @@
 export default {
   "relay": {
-    "button": "Relay and acceleration partners",
+    "button": "Partnerships",
+    "contact": "Contact email",
     "title": "Partners for stream relays and network acceleration",
     "current": "Foundation Sunshine currently supports direct P2P connections only. Public nodes help devices find each other but do not relay streams.",
     "model": "We’d like to work with partners to bring the routing and relay technology used in game acceleration services to remote streaming. Our goal is to help users connect when a direct connection fails and reduce latency across networks.",

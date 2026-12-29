@@ -5,7 +5,8 @@ import { textTable } from '../locale/texts/index.js'
 
 const EN = {
   relay: {
-    button: 'Relay and acceleration partners',
+    button: 'Partnerships',
+    contact: 'Contact email',
     title: 'Partners for stream relays and network acceleration',
     current: 'Foundation Sunshine currently supports direct P2P connections only. Public nodes help devices find each other but do not relay streams.',
     model: 'We’d like to work with partners to bring the routing and relay technology used in game acceleration services to remote streaming. Our goal is to help users connect when a direct connection fails and reduce latency across networks.',
@@ -98,11 +99,12 @@ const EN = {
 
 const ZH = {
   relay: {
-    button: '中继与加速合作',
+    button: '合作联系',
+    contact: '联系邮箱',
     title: '寻找串流中继与网络加速合作伙伴',
     current: 'Foundation Sunshine 目前仅支持 P2P 直连。公共节点帮助设备互相发现，不中转串流数据。',
     model: '我们希望和合作伙伴一起，把游戏加速器常用的线路优化和中继技术用在远程串流上，让无法直连的设备也能建立连接，让跨网串流更流畅。',
-    invitation: '如果您在网络加速或串流中继方面有经验，或是有意支持这个项目，期待与您交流。',
+    invitation: '如果您在网络加速或串流中继方面有经验，或有意支持这个项目，欢迎来信聊聊您的想法。',
   },
   directHint: '主机支持异地直连时，同网配对并按提示授权一次。以后在异地，打开支持直连的 Moonlight 客户端，点选主机即可尝试直连，无需手动组网或开启 VPN。',
   close: '关闭', title: '远程访问', mode: '连接方式',
