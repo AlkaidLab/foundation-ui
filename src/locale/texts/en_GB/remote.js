@@ -1,5 +1,12 @@
 export default {
-  "directHint": "On supported hosts, pair on the same local network and approve remote access once if prompted. When away, tap the host in V+ to try a direct connection. No manual network setup or VPN is needed.",
+  "relay": {
+    "button": "Relay and acceleration partners",
+    "title": "Partners for stream relays and network acceleration",
+    "current": "Foundation Sunshine currently supports direct P2P connections only. Public nodes help devices find each other but do not relay streams.",
+    "model": "We’d like to work with partners to bring the routing and relay technology used in game acceleration services to remote streaming. Our goal is to help users connect when a direct connection fails and reduce latency across networks.",
+    "invitation": "If you work in this field or have ideas for supporting the project, we’d love to hear from you."
+  },
+  "directHint": "On supported hosts, pair on the same local network and approve remote access once if prompted. When away, tap the host in a compatible Moonlight client to try a direct connection. No manual network setup or VPN is needed.",
   "close": "Close",
   "title": "Remote access",
   "mode": "Connection",

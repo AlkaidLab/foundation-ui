@@ -57,7 +57,7 @@ export default {
     "address": "On one network the client finds this computer by itself; else type an address.",
     "pair": "Scan the code, or type the PIN the client shows.",
     "webaccess": "Optional. Pick who may open the WebUI panel; nothing changes unless you choose.",
-    "remote": "Direct access in V+ and optional manual setup",
+    "remote": "Direct access in Moonlight and optional manual setup",
     "connect": "In the client, open this computer and choose Desktop.",
     "apps": "Optional. You can add them later on the apps page.",
     "hostdone": "Now the device you will play on: install a client, pair it, connect."
@@ -157,7 +157,7 @@ export default {
       },
       "remote": {
         "title": "Remote streaming",
-        "text": "Direct access in V+ and optional manual setup"
+        "text": "Direct access in Moonlight and optional manual setup"
       }
     }
   },

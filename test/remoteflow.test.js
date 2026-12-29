@@ -1,9 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import vue from '@vitejs/plugin-vue'
+import { createServer } from 'vite'
+import { createSSRApp } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import { normalizeReport } from '../src/settings/reachability.js'
 import { endpointFor, failureOf, portResults, portRun, testOutcome, upnpOutcome, watchRestart } from '../src/settings/remoteFlow.js'
 import { failureWords, reachTexts } from '../src/settings/reachTexts.js'
+import { LOCALE_CODES, partialFor } from '../src/locale/texts/index.js'
 import { remoteTexts } from '../src/vue/remoteTexts.js'
 import { pickLanAddresses } from '../src/vue/guideModel.js'
 import { createReachability } from '../src/vue/useReachability.js'
@@ -127,6 +133,38 @@ test('the target address of a port forward is a LAN address, never a mesh one', 
   assert.equal(pickLanAddresses(list).length, 2) // a phone on the mesh may use the mesh address: only the port-forward target is LAN only
   assert.equal(pickLanAddresses([{ name: 'Ethernet 2', address: '10.99.8.70' }, { name: 'Ethernet', address: '192.168.1.20' }], { exclude: ['10.99.8.70'], lanOnly: true })[0].address, '192.168.1.20')
   assert.equal(pickLanAddresses([{ name: 'ZeroTier One', address: '10.99.8.70' }], { lanOnly: true })[0].address, '10.99.8.70') // nothing else: it is still better than none
+})
+
+test('the remote access guide shows the discovery and relay distinction beside the direct connection hint', async t => {
+  const server = await createServer({
+    root: fileURLToPath(new URL('..', import.meta.url)),
+    configFile: false, appType: 'custom', logLevel: 'silent',
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true, include: [] },
+    plugins: [vue()],
+  })
+  t.after(() => server.close())
+  const { default: RemoteAccess } = await server.ssrLoadModule('/src/vue/MRemoteAccess.vue')
+  for (const locale of ['zh', 'en', 'ja']) {
+    const html = await renderToString(createSSRApp(RemoteAccess, { locale }))
+    const { directHint, relay } = remoteTexts(locale)
+    assert.ok(html.includes(directHint), locale)
+    assert.ok(html.includes(relay.current), locale)
+    assert.ok(!html.includes(relay.invitation), locale)
+  }
+})
+
+test('remote access explains direct connections and discovery in every locale', () => {
+  for (const code of LOCALE_CODES) {
+    const texts = remoteTexts(code)
+    const { relay } = texts
+    assert.match(texts.directHint, /Moonlight/, code)
+    if (code !== 'en' && code !== 'zh') assert.deepEqual(partialFor(code, 'remote').relay, relay, code)
+    assert.deepEqual(Object.keys(relay).sort(), ['button', 'current', 'invitation', 'model', 'title'], code)
+    assert.ok(Object.values(relay).every(value => value.trim()), code)
+    assert.match(relay.current, /Foundation Sunshine.*P2P/, code)
+  }
+  assert.match(remoteTexts('zh').relay.current, /不中转串流数据/)
 })
 
 test('the words: 注意 for the heads-up, both languages carry the same keys', () => {

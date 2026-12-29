@@ -1,5 +1,12 @@
 export default
 {
+  "relay": {
+    "button": "Parceria em redes e retransmissão",
+    "title": "Buscamos parceiros para retransmissão e aceleração de rede",
+    "current": "No momento, o Foundation Sunshine só aceita conexões P2P diretas. Os nós públicos ajudam os dispositivos a se encontrar, mas não retransmitem as sessões.",
+    "model": "Gostaríamos de trabalhar com parceiros para aplicar ao streaming as técnicas de otimização de rotas e retransmissão usadas nos aceleradores de jogos. Queremos conectar dispositivos quando a conexão direta falha e reduzir a latência entre redes.",
+    "invitation": "Se você atua nessa área ou tem ideias para apoiar o projeto, adoraríamos conversar com você."
+  },
   "close": "Fechar",
   "title": "Acesso remoto",
   "mode": "Conexão",

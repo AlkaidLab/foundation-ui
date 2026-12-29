@@ -1,5 +1,12 @@
 export default
 {
+  "relay": {
+    "button": "Collaborazione per reti e relay",
+    "title": "Cerchiamo partner per i relay di streaming e l’accelerazione di rete",
+    "current": "Al momento Foundation Sunshine supporta solo connessioni P2P dirette. I nodi pubblici aiutano i dispositivi a trovarsi, ma non inoltrano i flussi.",
+    "model": "Vorremmo collaborare con altri team per applicare allo streaming le tecniche di ottimizzazione dei percorsi e di relay usate nel gioco online. L’obiettivo è consentire il collegamento quando la connessione diretta non riesce e ridurre la latenza tra reti.",
+    "invitation": "Se lavori in questo settore o hai idee per sostenere il progetto, ci farebbe piacere parlarne con te."
+  },
   "close": "Chiudi",
   "title": "Accesso remoto",
   "mode": "Connessione",

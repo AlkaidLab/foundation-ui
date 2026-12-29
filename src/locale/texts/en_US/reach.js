@@ -27,7 +27,7 @@ export default {
   "headline.mesh.verified": "A client previously connected over a mesh network.",
   "headline.mesh.likely": "The mesh network is up and this computer listens on it, but nothing has connected through it yet. It is not verified.",
   "headline.mesh.unknown": "This computer cannot tell whether the mesh network works.",
-  "headline.mesh.none": "This check only looks for mesh adapters. It does not test direct connections in V+.",
+  "headline.mesh.none": "This check only looks for mesh adapters. It does not test direct connections in Moonlight.",
   "evidence.client-connected-from-public": "Last connected from the internet",
   "evidence.client-connected-from-mesh": "Last connected over the mesh",
   "evidence.hairpin": "This computer reached its own certificate through the public address",
