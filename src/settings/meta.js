@@ -108,6 +108,7 @@ export const SETTING_META = Object.freeze({
   external_endpoints: { tier: 2, control: 'custom', def: null, quiet: true },
   port: F(2, 47989, { port: true }),
   fec_auto: S(2, false),
+  dscp_tagging: S(2, true),
   fec_percentage: N(3, 20, 0, 100, 1, ' %'),
   fec_auto_max_percentage: N(3, 50, 0, 100, 1, ' %'),
   origin_web_ui_allowed: G(2, 'lan', { risk: 'critical' }),
