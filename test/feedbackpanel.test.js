@@ -65,7 +65,29 @@ test('the words: Chinese and English have the same keys, 反馈 is the one word,
   assert.match(zh.contactHint, /仅开发者可见，用于回复你/)
   for (const t of [zh, en]) for (const [k, v] of Object.entries(t)) { assert.ok(!/遥测|telemetry/i.test(v), k); assert.ok(String(v).trim(), k) }
   assert.equal(fillText(zh.cardLast, { state: zh.cardLastSent, ref: 'AB12CD34' }), '最近一次：已发送 #AB12CD34')
-  assert.deepEqual(FEEDBACK_LOCALES, ['zh', 'en'])
+  assert.deepEqual(FEEDBACK_LOCALES, ['zh', 'en', 'ko'])
+})
+
+test('Korean feedback words cover every English key and preserve its placeholders', () => {
+  const ko = feedbackTexts('ko'), en = feedbackTexts('en')
+  const placeholders = (text) => (text.match(/\{\w+\}/g) || []).sort()
+  assert.deepEqual(Object.keys(ko).sort(), Object.keys(en).sort())
+  for (const [key, text] of Object.entries(en)) {
+    assert.ok(ko[key].trim(), key)
+    assert.deepEqual(placeholders(ko[key]), placeholders(text), key)
+  }
+  assert.equal(ko.button, '피드백')
+  assert.match(ko.logsText, /실행 로그가 피드백과 함께 전송됩니다/)
+  assert.match(ko.logsText, /문제 자동 보고.*관계없이.*전송.*동의/)
+  assert.match(ko.queuedTextTimeout, /자동으로 다시 전송/)
+  assert.equal(fillText(ko.cardLast, { state: ko.cardLastSent, ref: 'AB12CD34' }), '최근 피드백: 전송 완료 #AB12CD34')
+})
+
+test('Korean feedback resolves regional tags without changing existing fallback', () => {
+  const ko = feedbackTexts('ko'), zh = feedbackTexts('zh'), en = feedbackTexts('en')
+  for (const locale of ['ko-KR', 'ko_KR', 'KO-kr']) assert.equal(feedbackTexts(locale), ko, locale)
+  for (const locale of ['zh-CN', 'zh_TW', 'ZH-Hant-TW', 'zhcustom']) assert.equal(feedbackTexts(locale), zh, locale)
+  for (const locale of ['en-US', 'de-DE', 'ja', 'kok-IN', 'unknown', '', null, undefined]) assert.equal(feedbackTexts(locale), en, locale)
 })
 
 test('the contact: cleaned to one line of at most 200 characters, kept out of the scrubbing, in the one event and nowhere else', () => {
