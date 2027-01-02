@@ -6,6 +6,14 @@ import { CARD_META, DEFAULT_ORDER, buildCards, defaultVisible } from '../src/vue
 
 const ok = (row, id) => row.checks.find((c) => c.id === id)?.result
 
+test('missing optional components do not report failed installation checks', () => {
+  for (const id of ['vdd', 'vigem', 'mouse', 'mic', 'vulkan']) {
+    const row = componentRow(id, { installed: false, artifacts_installed: false, state: 'missing' })
+    assert.equal(row.state, 'missing', id)
+    assert.deepEqual(row.checks, [], id)
+  }
+})
+
 test('virtual display: missing, running, degraded, problem code, version mismatch', () => {
   assert.equal(fromVdd(null).state, 'unknown')
   assert.equal(fromVdd({ installed: false }).state, 'missing')
@@ -22,7 +30,9 @@ test('virtual display: missing, running, degraded, problem code, version mismatc
 
 test('USB/IP: unsupported is unknown, unsigned and wrong version are errors, not ready is a warning', () => {
   assert.equal(fromUsb({ supported: false }).state, 'unknown')
-  assert.equal(fromUsb({ supported: true, installed: false }).state, 'missing')
+  const missing = fromUsb({ supported: true, installed: false })
+  assert.equal(missing.state, 'missing')
+  assert.deepEqual(missing.checks, [])
   const good = fromUsb({ supported: true, installed: true, ready: true, version: '0.9.8.1', version_supported: true, signature: 'signed', signer: 'Microsoft' })
   assert.deepEqual([good.state, good.version], ['ok', '0.9.8.1'])
   assert.equal(fromUsb({ supported: true, installed: true, ready: true, version: '1', version_supported: true, signature: 'unsigned' }).state, 'error')
@@ -149,6 +159,8 @@ test('DLSS NR and RTX HDR are extension components with the digest of the import
   assert.equal(fromEnhancement('dlssnr', null).state, 'unknown', 'no source (the Web UI): unknown, never a made-up state')
   const missing = fromEnhancement('dlssnr', { installed: false, host_supported: true, adapter_present: true, vc_runtime_present: true, runtime_present: false })
   assert.deepEqual([missing.state, missing.version], ['missing', ''])
+  assert.deepEqual(missing.checks.map((c) => c.id), ['adapter', 'vcruntime'])
+  assert.deepEqual(healthResult(fromEnhancement('rtxhdr', { installed: false, vc_runtime_present: false, runtime_present: false })).failed, ['vcruntime'])
   const ok = fromEnhancement('rtxhdr', { installed: true, state: 'configured', adapter_present: true, vc_runtime_present: true, runtime_present: true, runtime_sha256: 'ABCDEF0123456789ABCDEF' })
   assert.deepEqual([ok.state, ok.version], ['ok', 'sha256:abcdef012345'])
   assert.equal(ok.checks.find((c) => c.id === 'digest').value, 'sha256:abcdef012345')

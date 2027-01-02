@@ -34,7 +34,7 @@ const finish = (id, checks, version = '', note = '') => ({ id, state: stateFrom(
 /** Virtual display driver. raw: the answer of the VDD status (host `/api/vdd/status` or the panel's `get_vdd_status`). */
 export function fromVdd(raw) {
   if (!raw || typeof raw !== 'object') return unknownRow('vdd')
-  if (raw.installed === false) return missingRow('vdd', [check('installed', 'error')])
+  if (raw.installed === false) return missingRow('vdd')
   const checks = [check('installed', 'ok')]
   checks.push(check('running', raw.running === false ? 'error' : raw.running === true ? 'ok' : 'skip'))
   checks.push(check('control', raw.control_available === false ? 'warn' : raw.control_available === true ? 'ok' : 'skip'))
@@ -49,7 +49,7 @@ export function fromVdd(raw) {
 export function fromUsb(raw) {
   if (!raw || typeof raw !== 'object') return unknownRow('usb')
   if (raw.supported === false) return unknownRow('usb', 'unsupported')
-  if (raw.installed === false) return missingRow('usb', [check('installed', 'error')])
+  if (raw.installed === false) return missingRow('usb')
   const checks = [check('installed', 'ok')]
   checks.push(check('version', raw.version_supported === false ? 'error' : 'ok', raw.version_supported === false && raw.pinned_version ? `${str(raw.version)} → ${str(raw.pinned_version)}` : raw.version))
   checks.push(check('signed', raw.signature === 'signed' ? 'ok' : raw.signature === 'unsigned' || raw.signature === 'invalid' ? 'error' : 'skip', raw.signer))
@@ -78,21 +78,21 @@ export function fromDualsense(raw) {
 /** ViGEmBus, the virtual gamepad driver. raw: the panel's `get_vigem_status` { installed, version, status_text }. The driver is signed by its publisher; the panel reads no signer for it. */
 export function fromVigem(raw) {
   if (!raw || typeof raw !== 'object') return unknownRow('vigem')
-  if (raw.installed === false) return missingRow('vigem', [check('installed', 'error')])
+  if (raw.installed === false) return missingRow('vigem')
   return finish('vigem', [check('installed', 'ok'), check('version', str(raw.version) ? 'ok' : 'skip', raw.version)], raw.version)
 }
 
 /** The Zako virtual mouse driver. raw: the panel's `get_vmouse_status` { installed, running, status_text, config_enabled }; null where the host does not report one. */
 export function fromMouse(raw) {
   if (!raw || typeof raw !== 'object') return unknownRow('mouse')
-  if (raw.installed === false) return missingRow('mouse', [check('installed', 'error')])
+  if (raw.installed === false) return missingRow('mouse')
   return finish('mouse', [check('installed', 'ok'), check('running', raw.running === false ? 'error' : raw.running ? 'ok' : 'skip', raw.running === false ? raw.status_text : ''), check('enabled', raw.config_enabled === false ? 'warn' : raw.config_enabled ? 'ok' : 'skip')], raw.version)
 }
 
 /** The Vulkan HDR compatibility component. raw: the host's `/api/vulkan-hdr-bridge` { state: idle | enabled | validating | error | unavailable, artifacts_installed, display_available }. */
 export function fromVulkan(raw) {
   if (!raw || typeof raw !== 'object') return unknownRow('vulkan')
-  if (raw.artifacts_installed === false || raw.state === 'unavailable') return missingRow('vulkan', [check('artifacts', 'error')])
+  if (raw.artifacts_installed === false || raw.state === 'unavailable') return missingRow('vulkan')
   const checks = [check('artifacts', 'ok'), check('display', raw.display_available === false ? 'warn' : raw.display_available ? 'ok' : 'skip')]
   if (raw.state === 'error') checks.push(check('state', 'error', 'error'))
   return finish('vulkan', checks)
@@ -123,7 +123,7 @@ export function fromMic(raw) {
   if (!raw || typeof raw !== 'object' || !raw.state) return unknownRow('mic')
   const s = str(raw.state)
   if (s === 'unsupported' || s === 'unknown' || s === 'disabled') return unknownRow('mic', s)
-  if (s === 'missing') return missingRow('mic', [check('component', 'error')])
+  if (s === 'missing') return missingRow('mic')
   const bad = s === 'faulted'
   const transient = ['starting', 'stopping'].includes(s)
   return finish('mic', [check('component', 'ok'), check('device', bad ? 'error' : transient ? 'warn' : 'ok', raw.backend || s)])
@@ -161,9 +161,9 @@ export function fromEnhancement(id, raw) {
   const checks = [
     check('adapter', raw.adapter_present === false ? 'error' : raw.adapter_present ? 'ok' : 'skip'),
     check('vcruntime', raw.vc_runtime_present === false ? 'warn' : raw.vc_runtime_present ? 'ok' : 'skip'),
-    check('runtime', raw.runtime_present === false ? 'error' : raw.runtime_present ? 'ok' : 'skip'),
   ]
   if (!raw.installed) return { ...missingRow(id, raw.host_supported === false ? [check('host', 'error')] : checks), note: '' }
+  checks.push(check('runtime', raw.runtime_present === false ? 'error' : raw.runtime_present ? 'ok' : 'skip'))
   checks.push(check('digest', digest ? 'ok' : 'skip', short))
   const state = str(raw.state)
   if (raw.maintenance || ['maintenance_other', 'pending_removal'].includes(state)) checks.push(check('maintenance', 'warn', state))
