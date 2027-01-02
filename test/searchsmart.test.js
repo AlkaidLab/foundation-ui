@@ -34,6 +34,7 @@ const top = (q, n = 3) => search(index, q).flat.slice(0, n).map((d) => d.id)
 test('pinyin: the table gives the syllables of a character, a character read two ways has both', () => {
   assert.deepEqual(syllablesOf('音'), ['yin'])
   assert.equal(pinyinString('音频输出'), 'yinpinshuchu')
+  assert.equal(pinyinString('爆音'), 'baoyin')
   assert.ok(syllablesOf('重').includes('zhong') && syllablesOf('重').includes('chong'))
   assert.ok(syllablesOf('率').includes('lu') && syllablesOf('率').includes('shuai'), 'ü is written u: lǜ is lu')
   assert.equal(syllablesOf('乂'), null)
