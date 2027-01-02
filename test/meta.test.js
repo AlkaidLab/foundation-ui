@@ -4,6 +4,11 @@ import { SETTING_META, TIERS, isChanged, normalizeValue, keysOfTier, tierOf } fr
 
 const CONTROLS = new Set(['switch', 'seg', 'cards', 'sheet', 'slider', 'range', 'chips', 'field', 'path', 'list', 'page', 'custom'])
 
+test('making the USB microphone the default input is opt-in', () => {
+  const { tier, control, def } = SETTING_META.usb_mic_default_input
+  assert.deepEqual([tier, control, def], [TIERS.NORMAL, 'switch', false])
+})
+
 test('tiers are 1 to 3 and the three tiers are all used', () => {
   for (const [key, meta] of Object.entries(SETTING_META)) {
     assert.ok([1, 2, 3].includes(meta.tier), `${key}: tier`)

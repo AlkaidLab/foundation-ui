@@ -244,6 +244,9 @@ function scoreRow(row, ws, fuzzy) {
   if (!counted) return null
   // a lead doc (the connect and download actions) answers the words that name its task before any setting, page or tile: a keyword hit counts as a strong one
   if (row.doc.lead) { if (tier === 4) tier = 1.6; else if (tier >= 2 && tier < 4) tier = 1.4 }
+  // Prefer a complete action phrase over a setting matching only the non-filler words.
+  if (row.doc.type === 'action' && ws.length > 1 && ws.some((q) => q.stop) &&
+      row.t.endsWith(' ' + ws.map((q) => q.w).join(' '))) tier = Math.min(tier, 0.5)
   return { tier, ranges: mergeRanges(ranges) }
 }
 
