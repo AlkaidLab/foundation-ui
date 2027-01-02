@@ -74,6 +74,7 @@ export const SETTING_META = Object.freeze({
   stream_audio: S(1, true),
   mat_live: S(3, false), // live MAT (Dolby) capture of the audio output: guarded and experimental, off by default
   stream_mic: S(1, true),
+  usb_mic_default_input: S(2, false),
   max_bitrate: { tier: 1, control: 'chips', def: 0, min: 0, max: 500000, unit: ' Kbps' },
   output_name: { tier: 1, control: 'custom', def: null },
   vdd_keep_enabled: S(1, false),

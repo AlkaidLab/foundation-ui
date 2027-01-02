@@ -12,6 +12,20 @@ import { SETTINGS_CATEGORIES } from '../src/settings/model.js'
 import './helpers/settingsFixture.js'
 import { getSearchIndex, labelOf } from '../src/settings/provider.js'
 
+test('default settings finds the complete reset action before a default input setting', () => {
+  const index = buildIndex([
+    { id: 'mic', type: 'setting', title: 'Use the default input' },
+    { id: 'reset', type: 'action', title: 'Restore default settings' },
+  ])
+  assert.equal(search(index, 'default settings').flat[0].id, 'reset')
+  assert.equal(search(index, 'default input').flat[0].id, 'mic')
+  const zh = buildIndex([
+    { id: 'mic', type: 'setting', title: '默认输入', keywords: 'Use the USB microphone as the default input' },
+    ...actionDocs('zh', { resetSettings() {} }),
+  ])
+  assert.equal(search(zh, 'default settings').flat[0].id, 'action:resetSettings')
+})
+
 // a small made-up product: audio, a microphone, a display, a gamepad, a reset page, with the aliases a product would carry
 const doc = (id, title, extra = {}) => ({ id: `setting:${id}`, type: 'setting', title, path: '', keywords: id.replace(/_/g, ' '), key: id, ...extra })
 const DOCS = [
